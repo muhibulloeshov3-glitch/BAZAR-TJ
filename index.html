@@ -193,6 +193,7 @@ nav b{font-size:26px}
 
 <section class="filter-page" id="filterPage" hidden aria-label="Саҳифаи филтр">
  <div class="filter-head"><button class="filter-back" id="filterBack" type="button" aria-label="Бозгашт">‹</button><div class="filter-title">Филтр</div></div>
+ <div class="search filter-search" id="filterSearchWrap"><span>⌕</span><input id="filterSearch" type="search" placeholder="Поиск в bazar tj..."></div>
  <div class="filter-label">Нарх</div>
  <div class="filter-input-row"><label for="filterMin">Аз</label><input id="filterMin" type="number" min="0" inputmode="numeric" placeholder="Аз ..."></div>
  <div class="filter-input-row"><label for="filterMax">То</label><input id="filterMax" type="number" min="0" inputmode="numeric" placeholder="То ..."></div>
@@ -664,8 +665,8 @@ $('adForm').addEventListener('submit',async e=>{e.preventDefault();if(adStep!==a
   await db.collection('listings').add(ad);closeDialog('adDialog');adResetWizard();view='mine';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='mine'));await refreshAds();alert('Эълон қабул шуд. Пас аз санҷиши мудир нашр мешавад.');
  }catch(err){$('adWizardError').textContent='Эълон нигоҳ дошта нашуд: '+(err.message||'Хатои номаълум')+'. Агар сурат илова кардед, иҷозати Firebase Storage-ро низ санҷидан лозим аст.';$('adWizardError').hidden=false;btn.disabled=false;btn.textContent='Бале, фиристодан';}
 });
-$('search').addEventListener('input',render);$('sort').addEventListener('change',render);$('menuBtn').onclick=()=>{$('categories').scrollIntoView({behavior:'smooth',block:'start'});};$('accountBtn').onclick=()=>{view='favorites';category='Ҳама';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='favorites'));render();};$('noticeBtn').onclick=()=>alert('Огоҳиномаҳои нав ҳоло нестанд.');$('moreBtn').onclick=()=>{$('sort').scrollIntoView({behavior:'smooth',block:'center'});$('sort').focus();};function openFilterPage(){
- $('filterMin').value=filterMin;$('filterMax').value=filterMax;$('filterRegion').value=filterRegion;
+$('search').addEventListener('input',()=>{$('filterSearch').value=$('search').value;render();});$('filterSearch').addEventListener('input',()=>{$('search').value=$('filterSearch').value;render();});$('sort').addEventListener('change',render);$('menuBtn').onclick=()=>{$('categories').scrollIntoView({behavior:'smooth',block:'start'});};$('accountBtn').onclick=()=>{view='favorites';category='Ҳама';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='favorites'));render();};$('noticeBtn').onclick=()=>alert('Огоҳиномаҳои нав ҳоло нестанд.');$('moreBtn').onclick=()=>{$('sort').scrollIntoView({behavior:'smooth',block:'center'});$('sort').focus();};function openFilterPage(){
+ $('filterMin').value=filterMin;$('filterMax').value=filterMax;$('filterRegion').value=filterRegion;$('filterSearch').value=$('search').value;
  $('filterPage').hidden=false;document.body.style.overflow='hidden';window.scrollTo(0,0);
 }
 function closeFilterPage(){$('filterPage').hidden=true;document.body.style.overflow='';}
