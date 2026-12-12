@@ -149,6 +149,13 @@ nav b{font-size:26px}
 .realestate-item span{color:#8b929b;font-weight:400;margin-left:5px;white-space:nowrap}
 @media(max-width:390px){.realestate-page{padding-left:15px;padding-right:15px}.realestate-grid{column-gap:14px}.realestate-item{font-size:14px}}
 
+
+.car-makes-page{background:#1d2226;color:#f1f3f5}
+.car-makes-page .realestate-head{position:sticky;top:0;background:#1d2226;z-index:2}
+.car-makes-page .realestate-back{background:#30363b;color:#fff}
+.car-makes-page .realestate-title{color:#f1f3f5}
+.car-makes-page .realestate-item{background:transparent;color:#f1f3f5;border:0;min-height:48px;padding:10px 0;font-size:15px}
+.car-makes-page .realestate-item span{color:#969da5}
 </style>
 </head>
 <body>
@@ -238,7 +245,7 @@ nav b{font-size:26px}
  <div class="realestate-grid" id="vehicleGrid">
   <button class="realestate-item" id="openPartsPage" type="button">Запчасти и принадлежности <span>0</span></button>
   <div class="realestate-item">Другой транспорт <span>0</span></div>
-  <div class="realestate-item">Легковые автомобили <span>0</span></div>
+  <button class="realestate-item" id="openCarMakesPage" type="button">Легковые автомобили <span>0</span></button>
   <div class="realestate-item">Автосервис и ремонт <span>0</span></div>
   <div class="realestate-item">Мото транспорт <span>0</span></div>
   <div class="realestate-item">Прицепы и контейнеры <span>0</span></div>
@@ -260,6 +267,112 @@ nav b{font-size:26px}
   <div class="realestate-item">Шины и диски <span>0</span></div>
   <div class="realestate-item">Гос. номера <span>0</span></div>
  </div>
+</section>
+<section class="realestate-page car-makes-page" id="carMakesPage" hidden aria-label="Маркаҳои легковые автомобили">
+ <div class="realestate-head"><button class="realestate-back" id="carMakesBack" type="button" aria-label="Бозгашт">‹</button><div class="realestate-title">Легковые автомобили</div></div>
+ <div class="realestate-grid"><div class="realestate-item">Aiways <span>0</span></div>
+  <div class="realestate-item">Li Auto (LiXiang) <span>0</span></div>
+  <div class="realestate-item">Alfa Romeo <span>0</span></div>
+  <div class="realestate-item">Lifan <span>0</span></div>
+  <div class="realestate-item">Arcfox <span>0</span></div>
+  <div class="realestate-item">Lincoln <span>0</span></div>
+  <div class="realestate-item">Audi <span>0</span></div>
+  <div class="realestate-item">Lynk & Co <span>0</span></div>
+  <div class="realestate-item">Avatr <span>0</span></div>
+  <div class="realestate-item">Marvel <span>0</span></div>
+  <div class="realestate-item">BAIC <span>0</span></div>
+  <div class="realestate-item">Maserati <span>0</span></div>
+  <div class="realestate-item">BAW <span>0</span></div>
+  <div class="realestate-item">Mazda <span>0</span></div>
+  <div class="realestate-item">BMW <span>0</span></div>
+  <div class="realestate-item">Mercedes-Benz <span>0</span></div>
+  <div class="realestate-item">BYD <span>0</span></div>
+  <div class="realestate-item">Mini <span>0</span></div>
+  <div class="realestate-item">Beijing <span>0</span></div>
+  <div class="realestate-item">Mitsubishi <span>0</span></div>
+  <div class="realestate-item">Brilliance <span>0</span></div>
+  <div class="realestate-item">Neta <span>0</span></div>
+  <div class="realestate-item">Buick <span>0</span></div>
+  <div class="realestate-item">Nissan <span>0</span></div>
+  <div class="realestate-item">Cadillac <span>0</span></div>
+  <div class="realestate-item">Opel <span>0</span></div>
+  <div class="realestate-item">Changan <span>0</span></div>
+  <div class="realestate-item">Peugeot <span>0</span></div>
+  <div class="realestate-item">Changhe <span>0</span></div>
+  <div class="realestate-item">Porsche <span>0</span></div>
+  <div class="realestate-item">Chery <span>0</span></div>
+  <div class="realestate-item">Ravon <span>0</span></div>
+  <div class="realestate-item">Chevrolet <span>0</span></div>
+  <div class="realestate-item">Renault <span>0</span></div>
+  <div class="realestate-item">Chrysler <span>0</span></div>
+  <div class="realestate-item">Rising Auto <span>0</span></div>
+  <div class="realestate-item">Citroen <span>0</span></div>
+  <div class="realestate-item">Roewe <span>0</span></div>
+  <div class="realestate-item">Daewoo <span>0</span></div>
+  <div class="realestate-item">Rolls-Royce <span>0</span></div>
+  <div class="realestate-item">Dodge <span>0</span></div>
+  <div class="realestate-item">Rover <span>0</span></div>
+  <div class="realestate-item">Dongfeng <span>0</span></div>
+  <div class="realestate-item">Rox <span>0</span></div>
+  <div class="realestate-item">FAW <span>0</span></div>
+  <div class="realestate-item">Saturn <span>0</span></div>
+  <div class="realestate-item">Fiat <span>0</span></div>
+  <div class="realestate-item">Shuanghuan <span>0</span></div>
+  <div class="realestate-item">Ford <span>0</span></div>
+  <div class="realestate-item">Skoda <span>0</span></div>
+  <div class="realestate-item">Foton <span>0</span></div>
+  <div class="realestate-item">Skyworth <span>0</span></div>
+  <div class="realestate-item">GAC <span>0</span></div>
+  <div class="realestate-item">Smart <span>0</span></div>
+  <div class="realestate-item">GMC <span>0</span></div>
+  <div class="realestate-item">Soueast <span>0</span></div>
+  <div class="realestate-item">GWM <span>0</span></div>
+  <div class="realestate-item">Ssang Yong <span>0</span></div>
+  <div class="realestate-item">Geely <span>0</span></div>
+  <div class="realestate-item">Subaru <span>0</span></div>
+  <div class="realestate-item">Haval <span>0</span></div>
+  <div class="realestate-item">Suzuki <span>0</span></div>
+  <div class="realestate-item">HiPhi <span>0</span></div>
+  <div class="realestate-item">Tank <span>0</span></div>
+  <div class="realestate-item">Honda <span>0</span></div>
+  <div class="realestate-item">Tesla <span>0</span></div>
+  <div class="realestate-item">Hongqi <span>0</span></div>
+  <div class="realestate-item">Toyota <span>0</span></div>
+  <div class="realestate-item">Huanghai <span>0</span></div>
+  <div class="realestate-item">Venucia <span>0</span></div>
+  <div class="realestate-item">Hummer <span>0</span></div>
+  <div class="realestate-item">Volkswagen <span>0</span></div>
+  <div class="realestate-item">Hyundai <span>0</span></div>
+  <div class="realestate-item">Volvo <span>0</span></div>
+  <div class="realestate-item">Infiniti <span>0</span></div>
+  <div class="realestate-item">Voyah <span>0</span></div>
+  <div class="realestate-item">Iran Khodro <span>0</span></div>
+  <div class="realestate-item">WEY <span>0</span></div>
+  <div class="realestate-item">Isuzu <span>0</span></div>
+  <div class="realestate-item">Weltmeister <span>0</span></div>
+  <div class="realestate-item">JAC <span>0</span></div>
+  <div class="realestate-item">Wuling <span>0</span></div>
+  <div class="realestate-item">Jaguar <span>0</span></div>
+  <div class="realestate-item">Xiaomi <span>0</span></div>
+  <div class="realestate-item">Jeep <span>0</span></div>
+  <div class="realestate-item">Xpeng <span>0</span></div>
+  <div class="realestate-item">Jetour <span>0</span></div>
+  <div class="realestate-item">Zeekr <span>0</span></div>
+  <div class="realestate-item">Kia <span>0</span></div>
+  <div class="realestate-item">Zotye <span>0</span></div>
+  <div class="realestate-item">Lada (ВАЗ) <span>0</span></div>
+  <div class="realestate-item">ГАЗ <span>0</span></div>
+  <div class="realestate-item">Lamborghini <span>0</span></div>
+  <div class="realestate-item">Другие марки <span>0</span></div>
+  <div class="realestate-item">Land Rover <span>0</span></div>
+  <div class="realestate-item">ЗАЗ <span>0</span></div>
+  <div class="realestate-item">Landwind <span>0</span></div>
+  <div class="realestate-item">ИЖ <span>0</span></div>
+  <div class="realestate-item">Leapmotor <span>0</span></div>
+  <div class="realestate-item">Москвич <span>0</span></div>
+  <div class="realestate-item">Leopard <span>0</span></div>
+  <div class="realestate-item">УАЗ <span>0</span></div>
+  <div class="realestate-item">Lexus <span>0</span></div></div>
 </section>
 <nav><button class="active" data-view="all"><b>◆</b>Асосӣ</button><button data-view="favorites"><b>♡</b>Избранное</button><button id="navPost"><b>＋</b>Эълон</button><button data-view="chat"><b>▤</b>Паёмҳо</button><button data-view="profile"><b>♙</b>Профил</button></nav>
 <dialog id="adDialog"><form class="modal wizard-modal" id="adForm">
@@ -567,6 +680,8 @@ function openVehiclePage(){ $('vehiclePage').hidden=false; $('realEstatePage').h
 $('vehicleBack').addEventListener('click',()=>{ $('vehiclePage').hidden=true; document.body.style.overflow=''; });
 $('openPartsPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('partsPage').hidden=false; window.scrollTo(0,0); });
 $('partsBack').addEventListener('click',()=>{ $('partsPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
+$('openCarMakesPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('carMakesPage').hidden=false; window.scrollTo(0,0); });
+$('carMakesBack').addEventListener('click',()=>{ $('carMakesPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
 function chooseCategory(b){category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();}
 $('categories').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;chooseCategory(b);});
 $('stories').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();$('categories').scrollIntoView({behavior:'smooth',block:'start'});});
