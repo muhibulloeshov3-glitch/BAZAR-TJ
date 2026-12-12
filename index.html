@@ -275,9 +275,9 @@ nav b{font-size:26px}
 .quick-menu-home svg{flex:0 0 25px!important;display:block!important}
 
 
-/* Move the brand aside while the drawer is open so the full logo stays visible */
-.brand{transition:transform .28s ease!important;will-change:transform}
-body.menu-open .brand{transform:translateX(34px)!important}
+/* Keep the full bazar tj logo visible to the right of the open 210px drawer */
+.brand{position:relative!important;z-index:10001!important;transition:transform .28s ease!important;will-change:transform}
+body.menu-open .brand{transform:translateX(78px)!important}
 
 </style>
 </head>
@@ -618,7 +618,7 @@ $('quickMenuHome').addEventListener('click',()=>{
 $('profileMenuToggle').onclick=()=>{const menu=$('profileQuickMenu');if(!menu)return;const opening=menu.hidden;if(opening&&typeof updateQuickMenuUser==='function')updateQuickMenuUser();menu.hidden=!opening;document.body.classList.toggle('menu-open',opening);$('profileMenuToggle').setAttribute('aria-expanded',String(opening));};
 const openAccountSections=()=>{if(typeof updateQuickMenuUser==='function')updateQuickMenuUser();$('accountPageUserName').textContent=$('quickMenuUserName')?.textContent||'Имя пользователя';$('accountSectionsPage').hidden=false;$('profileQuickMenu').hidden=true;document.body.classList.remove('menu-open');$('profileMenuToggle').setAttribute('aria-expanded','false');};$('openAccountSections').addEventListener('click',openAccountSections);$('openAccountSections').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAccountSections();}});
 $('closeAccountSections').onclick=()=>{$('accountSectionsPage').hidden=true;};
-document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const menu=$('profileQuickMenu'),toggle=$('profileMenuToggle');if(menu)menu.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false');}});
+document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const menu=$('profileQuickMenu'),toggle=$('profileMenuToggle');if(menu)menu.hidden=true;document.body.classList.remove('menu-open');if(toggle)toggle.setAttribute('aria-expanded','false');}});
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderStoryStrip(){
  const mineStories=activeStories.filter(s=>user&&s.ownerUid===user.uid).sort((a,b)=>b.createdAt.toMillis()-a.createdAt.toMillis());
@@ -831,7 +831,7 @@ $('saveSettings').onclick=()=>{
  alert('Настройки сохранены.');
 };
 $('closeSettings').onclick=()=>closeDialog('settingsDialog');
-$('openSettingsFromMenu').addEventListener('click',()=>{ $('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');openSettings(); });
+$('openSettingsFromMenu').addEventListener('click',()=>{ $('profileQuickMenu').hidden=true;document.body.classList.remove('menu-open');$('profileMenuToggle').setAttribute('aria-expanded','false');openSettings(); });
 $('openPaymentsFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');view='profile';render();setTimeout(()=>{const d=$('walletDetails');if(d){d.hidden=false;d.scrollIntoView({behavior:'smooth',block:'center'});}},0);});
 $('openFaqFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');alert('FAQ — Саволу ҷавобҳо. Қисми саволу ҷавобҳо ба зудӣ дастрас мешавад.');});
 $('openAboutFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');alert('BOZOR TJ — платформаи эълонҳои хариду фурӯш ва хизматрасонӣ.');});
