@@ -183,6 +183,15 @@ nav b{font-size:26px}
 .car-makes-page .realestate-title{color:#30343b}
 .car-makes-page .realestate-item{background:#fff;color:#30343b;border:1px solid #e1e5e9;border-radius:12px;min-height:58px;padding:13px 11px;font-size:17px}
 .car-makes-page .realestate-item span{color:#8b929b}
+
+.all-categories-page{position:fixed;z-index:12;inset:0;overflow-y:auto;background:#f5f8ff;padding:0 14px 28px}
+.all-categories-page[hidden]{display:none!important}
+.all-categories-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:15px;background:#fff;margin:0 -14px 14px;padding:12px 15px;border-bottom:1px solid var(--line);font-size:20px;font-weight:900}
+.all-categories-back{width:42px;height:42px;border:0;border-radius:13px;background:#edf4ff;color:var(--blue);font-size:32px;line-height:1}
+.all-categories-list{max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.all-category-row{width:100%;min-height:82px;display:flex;align-items:center;gap:15px;padding:9px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);text-align:left;font-size:17px;font-weight:800;box-shadow:0 3px 10px #18345b10}
+.all-category-row img{width:64px;height:64px;flex:0 0 64px;border-radius:12px;object-fit:cover;background:#edf3ff}
+.all-category-row span{flex:1}.all-category-row b{font-size:27px;color:var(--blue);font-weight:500}
 </style>
 </head>
 <body>
@@ -191,7 +200,7 @@ nav b{font-size:26px}
 <section class="stories" id="stories" aria-label="Сторис">
 <button class="story story-create" id="storyCreate" type="button" aria-label="Моя история"><span class="story-avatar" id="myStoryAvatar"></span><span class="story-plus">＋</span><span>Моя история</span></button>
 </section>
-<div class="heading" id="categoriesHeading">Категорияҳо</div><section class="categories" id="categories">
+<div class="section-row" id="categoriesHeading"><div class="heading">Категорияҳо</div><button class="all-link" id="allCategoriesBtn" type="button">Все категории →</button></div><section class="categories" id="categories">
 <button class="cat" data-cat="Амвол"><img class="cat-photo" src="https://www.rentbridge.com.np/public/images/apartment/apartment-3.png" alt=""><span>Хона</span></button>
 <button class="cat" data-cat="Мошинҳо"><img class="cat-photo" src="https://static.tildacdn.com/tild3331-3234-4234-b263-336637623735/Group_29.png?auto=format&fit=crop&w=400&q=80" alt=""><span>Транспорт</span></button>
 <button class="cat" data-cat="Электроника"><img class="cat-photo" src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=400&q=80" alt=""><span>Телефоны и связь</span></button>
@@ -212,6 +221,28 @@ nav b{font-size:26px}
 <div class="section-row" id="recentHeader"><div class="heading">Эълонҳои охирин</div><button class="all-link" id="allAdsBtn">Ҳамаи эълонҳо →</button></div><div class="toolbar" id="listToolbar"><div class="heading" id="listTitle" style="display:none">Эълонҳо</div><select id="sort"><option value="new">Навтарин</option><option value="cheap">Аввал арзон</option><option value="expensive">Аввал қимат</option></select></div>
 <section class="cards" id="cards"></section>
 </main>
+
+
+<section class="all-categories-page" id="allCategoriesPage" hidden aria-label="Все категории">
+ <div class="all-categories-head"><button class="all-categories-back" id="allCategoriesBack" type="button" aria-label="Назад">‹</button><div>Все категории</div></div>
+ <div class="all-categories-list" id="allCategoriesList">
+ <button class="all-category-row" data-cat="Амвол"><img src="https://www.rentbridge.com.np/public/images/apartment/apartment-3.png" alt=""><span>Недвижимость</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Мошинҳо"><img src="https://static.tildacdn.com/tild3331-3234-4234-b263-336637623735/Group_29.png?auto=format&fit=crop&w=400&q=80" alt=""><span>Транспорт</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Электроника"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=400&q=80" alt=""><span>Телефоны и связь</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Компютер"><img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=400&q=80" alt=""><span>Компьютеры</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Либос"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=400&q=80" alt=""><span>Либос</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Сохтмон"><img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=400&q=80" alt=""><span>Строительство</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Электрика"><img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=400&q=80" alt=""><span>Электроника</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Техникаи маишӣ"><img src="https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=400&q=80" alt=""><span>Техникаи маишӣ</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Вакансии"><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=400&q=80" alt=""><span>Вакансии</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Детский мир"><img src="https://images.unsplash.com/photo-1503919005314-30d93d07d823?auto=format&fit=crop&w=400&q=80" alt=""><span>Детский мир</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Всё для дома"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=400&q=80" alt=""><span>Все для дома</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Животные и растения"><img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=400&q=80" alt=""><span>Животные и растения</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Услуги"><img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=400&q=80" alt=""><span>Услуги</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Всё для бизнеса"><img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=400&q=80" alt=""><span>Все для бизнеса</span><b>›</b></button>
+ <button class="all-category-row" data-cat="Хобби, музыка и спорт"><img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=400&q=80" alt=""><span>Хобби, музыка и спорт</span><b>›</b></button>
+ </div>
+</section>
 
 <section class="filter-page" id="filterPage" hidden aria-label="Саҳифаи филтр">
  <div class="filter-head"><button class="filter-back" id="filterBack" type="button" aria-label="Бозгашт">‹</button><div class="filter-title">Филтр</div></div>
@@ -772,6 +803,12 @@ $('filterAccept').onclick=()=>{
  category='Ҳама';view='all';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='all'));
  closeFilterPage();render();window.scrollTo({top:0,behavior:'smooth'});
 };$('allAdsBtn').onclick=()=>{view='all';category='Ҳама';document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.cat==='Ҳама'));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='all'));render();};
+
+function openAllCategoriesPage(){ $('allCategoriesPage').hidden=false;document.body.style.overflow='hidden';window.scrollTo(0,0); }
+function closeAllCategoriesPage(){ $('allCategoriesPage').hidden=true;document.body.style.overflow=''; }
+$('allCategoriesBtn').addEventListener('click',openAllCategoriesPage);
+$('allCategoriesBack').addEventListener('click',closeAllCategoriesPage);
+$('allCategoriesList').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;closeAllCategoriesPage();document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.cat===category));if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();window.scrollTo(0,0);});
 $('toggleCategories').addEventListener('click',()=>{const expanded=$('toggleCategories').getAttribute('aria-expanded')==='true';$('categories').querySelectorAll('.cat[hidden]').forEach(x=>x.hidden=expanded);$('toggleCategories').setAttribute('aria-expanded',String(!expanded));$('toggleCategories').innerHTML=expanded?'<span class="grid-icon">▦</span>Ҳамаи рубрикаҳо':'<span class="grid-icon">▦</span>Пинҳон кардани рубрикаҳо';});
 function openRealEstatePage(){ $('realEstatePage').hidden=false; $('vehiclePage').hidden=true; document.body.style.overflow='hidden'; window.scrollTo(0,0); }
 function closeRealEstatePage(){ $('realEstatePage').hidden=true; document.body.style.overflow=''; }
