@@ -198,7 +198,7 @@ nav b{font-size:26px}
 </style>
 </head>
 <body>
-<header><div class="top"><div class="brand-wrap"><button id="profileMenuToggle" class="profile-menu-toggle" type="button" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round"/></svg></button><div class="brand"><span aria-hidden="true">🛒</span> bazar <em>tj</em></div><div id="profileQuickMenu" class="profile-quick-menu" hidden><div class="profile-quick-title">Меню</div><button id="openProfileFromMenu" type="button"><span>♙</span> Профиль <b>›</b></button></div></div><div class="search" id="globalSearch"><span>⌕</span><input id="search" type="search" placeholder="Ҷустуҷӯ дар bazar tj..."><button class="filter-btn" id="filterBtn" aria-label="Филтр">☷</button></div><div class="head-actions" hidden><button id="menuBtn"></button><button id="noticeBtn"></button><button id="accountBtn"></button><button id="moreBtn"></button><button id="topPost"></button></div></div></header>
+<header><div class="top"><div class="brand-wrap"><button id="profileMenuToggle" class="profile-menu-toggle" type="button" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round"/></svg></button><div class="brand"><span aria-hidden="true">🛒</span> bazar <em>tj</em></div><div id="profileQuickMenu" class="profile-quick-menu" hidden><div class="profile-quick-title">Меню</div><button id="openProfileFromMenu" type="button"><span>♙</span> Профиль <b>›</b></button><button id="openSettingsFromMenu" type="button"><span>⚙</span> Настройка <b>›</b></button></div></div><div class="search" id="globalSearch"><span>⌕</span><input id="search" type="search" placeholder="Ҷустуҷӯ дар bazar tj..."><button class="filter-btn" id="filterBtn" aria-label="Филтр">☷</button></div><div class="head-actions" hidden><button id="menuBtn"></button><button id="noticeBtn"></button><button id="accountBtn"></button><button id="moreBtn"></button><button id="topPost"></button></div></div></header>
 <main>
 <section class="stories" id="stories" aria-label="Сторис">
 <button class="story story-create" id="storyCreate" type="button" aria-label="Моя история"><span class="story-avatar" id="myStoryAvatar"></span><span class="story-plus">＋</span><span>Моя история</span></button>
@@ -441,6 +441,28 @@ nav b{font-size:26px}
  </div>
 </section>
 <nav><button class="active" data-view="all"><b><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9"/><path d="M9 21v-7h6v7"/></svg></b>Главная</button><button data-view="favorites"><b>♡</b>Избранное</button><button id="navPost"><b>＋</b>Объявление</button><button data-view="chat"><b>▤</b>Сообщения</button></nav>
+
+<dialog id="settingsDialog" class="settings-page">
+ <div class="settings-shell">
+  <div class="settings-head"><button class="settings-back" id="closeSettings" type="button" aria-label="Бозгашт">‹</button><div><h2>Настройка</h2><p>Танзимоти барномаи BOZOR TJ</p></div></div>
+  <section class="settings-group">
+   <div class="settings-row"><div class="settings-symbol">♙</div><div class="settings-copy"><b id="settingsAccountName">Меҳмон</b><small>Рақами аккаунт:</small><b id="settingsAccountPhone">Ворид нашудаед</b></div><span style="font-size:24px">›</span></div>
+  </section>
+  <section class="settings-group"><div class="settings-row"><div class="settings-symbol">◎</div><div class="settings-copy"><b>Забон</b><small>Забони барномаро интихоб кунед</small></div></div>
+   <div class="settings-row" style="margin-top:14px"><select id="appLanguage" aria-label="Забон" style="max-width:none;flex:1"><option value="tg">🇹🇯 Тоҷикӣ</option><option value="ru">🇷🇺 Русӣ</option><option value="en">🇬🇧 English</option></select></div>
+  </section>
+  <section class="settings-group"><div class="settings-row"><div class="settings-symbol">◉</div><div class="settings-copy"><b>Курс</b><small>Намуди асъорро интихоб кунед</small></div></div>
+   <div class="settings-row" style="margin-top:14px"><select id="appCurrency" aria-label="Асъор" style="max-width:none;flex:1"><option value="TJS">Ѕ Сомонӣ</option><option value="USD">$ Доллар</option><option value="RUB">₽ Рубл</option></select></div>
+  </section>
+  <section class="settings-group"><div class="settings-row"><div class="settings-symbol">☾</div><div class="settings-copy"><b>Внешний вид</b><small>Намуди зоҳирии барномаро интихоб кунед</small></div></div>
+   <div class="settings-row" style="margin-top:14px"><select id="appTheme" aria-label="Намуди зоҳирӣ" style="max-width:none;flex:1"><option value="light">☀ Равшан</option><option value="dark">☾ Торик</option><option value="green">🍃 Сабз</option></select></div>
+  </section>
+  <section class="settings-group settings-danger"><div class="settings-row"><div class="settings-symbol">▤</div><div class="settings-copy"><b>Удалить аккаунт</b><small>Ҳисоби шумо пурра нест карда мешавад!</small></div><button id="requestAccountDelete" type="button">Дархост</button></div></section>
+  <div class="settings-footer"><button class="settings-save" id="saveSettings" type="button">Сабт кардан</button></div>
+  <div style="text-align:center;color:#1670f5;font-size:22px;font-weight:900;padding:22px 0 0">🛍 BOZOR TJ</div>
+ </div>
+</dialog>
+
 <dialog id="adDialog"><form class="modal wizard-modal" id="adForm">
 <div class="wizard-top"><span class="wizard-kicker">BOZOR TJ · Эълони нав</span><button type="button" class="wizard-x" id="cancelAd" aria-label="Пӯшидан">×</button></div>
 <div class="wizard-progress"><div class="wizard-progress-fill" id="adProgress"></div></div>
@@ -680,9 +702,11 @@ const uiLanguageObserver=new MutationObserver(()=>applyLanguage('ru'));
 uiLanguageObserver.observe(document.body,{childList:true,subtree:true});
 
 function openSettings(){
- $('appLanguage').value='ru';
+ $('appLanguage').value=localStorage.getItem('bozor_language')||'ru';
  $('appTheme').value=localStorage.getItem('bozor_theme')||'dark';
  $('appCurrency').value=localStorage.getItem('bozor_currency')||'TJS';
+ $('settingsAccountName').textContent=currentProfile?.displayName||'Меҳмон';
+ $('settingsAccountPhone').textContent=auth.currentUser?.phoneNumber||'Ворид нашудаед';
  showDialog('settingsDialog');
 }
 function openPersonal(){
@@ -697,16 +721,18 @@ function applyTheme(theme){
 }
 applyTheme(localStorage.getItem('bozor_theme')||'dark');
 $('saveSettings').onclick=()=>{
- const lang='ru', theme=$('appTheme').value, currency=$('appCurrency').value;
+ const lang=$('appLanguage').value, theme=$('appTheme').value, currency=$('appCurrency').value;
  localStorage.setItem('bozor_language',lang);
  localStorage.setItem('bozor_theme',theme);
  localStorage.setItem('bozor_currency',currency);
  document.documentElement.lang=lang;
+ applyLanguage(lang);
  applyTheme(theme);
  closeDialog('settingsDialog');
  alert('Настройки сохранены.');
 };
 $('closeSettings').onclick=()=>closeDialog('settingsDialog');
+$('openSettingsFromMenu').addEventListener('click',()=>{ $('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');openSettings(); });
 $('requestAccountDelete').onclick=()=>alert('Дархости нест кардани аккаунт ҳоло ба сервер пайваст нест. Барои пешгирии нестшавии тасодуфӣ, ин амал то омода шудани қисми серверӣ фаъол карда намешавад.');
 $('closePersonal').onclick=()=>closeDialog('personalDialog');
 $('personalForm').addEventListener('submit',async e=>{
