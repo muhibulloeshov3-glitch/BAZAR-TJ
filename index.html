@@ -804,17 +804,18 @@ $('filterAccept').onclick=()=>{
  closeFilterPage();render();window.scrollTo({top:0,behavior:'smooth'});
 };$('allAdsBtn').onclick=()=>{view='all';category='Ҳама';document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.cat==='Ҳама'));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='all'));render();};
 
+let returnToAllCategories=false;
 function openAllCategoriesPage(){ $('allCategoriesPage').hidden=false;document.body.style.overflow='hidden';window.scrollTo(0,0); }
 function closeAllCategoriesPage(){ $('allCategoriesPage').hidden=true;document.body.style.overflow=''; }
 $('allCategoriesBtn').addEventListener('click',openAllCategoriesPage);
 $('allCategoriesBack').addEventListener('click',closeAllCategoriesPage);
-$('allCategoriesList').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;closeAllCategoriesPage();document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.cat===category));if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();window.scrollTo(0,0);});
+$('allCategoriesList').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;returnToAllCategories=true;category=b.dataset.cat;closeAllCategoriesPage();document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.cat===category));if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();window.scrollTo(0,0);});
 $('toggleCategories').addEventListener('click',()=>{const expanded=$('toggleCategories').getAttribute('aria-expanded')==='true';$('categories').querySelectorAll('.cat[hidden]').forEach(x=>x.hidden=expanded);$('toggleCategories').setAttribute('aria-expanded',String(!expanded));$('toggleCategories').innerHTML=expanded?'<span class="grid-icon">▦</span>Ҳамаи рубрикаҳо':'<span class="grid-icon">▦</span>Пинҳон кардани рубрикаҳо';});
 function openRealEstatePage(){ $('realEstatePage').hidden=false; $('vehiclePage').hidden=true; document.body.style.overflow='hidden'; window.scrollTo(0,0); }
-function closeRealEstatePage(){ $('realEstatePage').hidden=true; document.body.style.overflow=''; }
+function closeRealEstatePage(){ $('realEstatePage').hidden=true; if(returnToAllCategories){openAllCategoriesPage();}else{document.body.style.overflow='';} }
 $('realEstateBack').addEventListener('click',closeRealEstatePage);
 function openVehiclePage(){ $('vehiclePage').hidden=false; $('realEstatePage').hidden=true; document.body.style.overflow='hidden'; window.scrollTo(0,0); }
-$('vehicleBack').addEventListener('click',()=>{ $('vehiclePage').hidden=true; document.body.style.overflow=''; });
+$('vehicleBack').addEventListener('click',()=>{ $('vehiclePage').hidden=true; if(returnToAllCategories){openAllCategoriesPage();}else{document.body.style.overflow='';} });
 $('openPartsPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('partsPage').hidden=false; window.scrollTo(0,0); });
 $('partsBack').addEventListener('click',()=>{ $('partsPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
 $('openCarMakesPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('carMakesPage').hidden=false; window.scrollTo(0,0); });
@@ -825,7 +826,7 @@ $('openCommercialPage').addEventListener('click',()=>{ $('vehiclePage').hidden=t
 $('commercialBack').addEventListener('click',()=>{ $('commercialPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
 $('openOtherTransportPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('otherTransportPage').hidden=false; window.scrollTo(0,0); });
 $('otherTransportBack').addEventListener('click',()=>{ $('otherTransportPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
-function chooseCategory(b){category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();}
+function chooseCategory(b){returnToAllCategories=false;category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();}
 $('categories').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;chooseCategory(b);});
 $('stories').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();$('categories').scrollIntoView({behavior:'smooth',block:'start'});});
 document.querySelector('nav').addEventListener('click',e=>{let b=e.target.closest('[data-view]');if(!b)return;view=b.dataset.view;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render();window.scrollTo({top:0,behavior:'smooth'});});
