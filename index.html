@@ -491,6 +491,7 @@ const seed=[
 const LEGACY_CATEGORY_MAP={'Амвол':'Недвижимость','Хона':'Недвижимость','Мошинҳо':'Транспорт','Автомобиль':'Транспорт','Телефон':'Телефоны и связь','Компютер':'Компьютеры','Компьютер':'Компьютеры','Либос':'Одежда','Сохтмон':'Строительство','Электрика':'Электроника','Техникаи маишӣ':'Бытовая техника','Ҷойҳои корӣ':'Вакансии','Молҳои кӯдакона':'Детский мир','Ҳама барои хона':'Все для дома','Ҳайвонот ва растаниҳо':'Животные и растения','Хизматрасониҳо':'Услуги','Ҳама барои тиҷорат':'Все для бизнеса','Ҳобби, мусиқӣ ва варзиш':'Хобби, музыка и спорт'};
 function normalizeCategory(value){const v=String(value||'').trim();return LEGACY_CATEGORY_MAP[v]||v;}
 let filterMin='',filterMax='',filterRegion='';
+let profileAfterLogin=false;
 let ads=[],mine=[],currentProfile=null,favorites=(()=>{try{return JSON.parse(localStorage.getItem('bozor_favorites'))||[]}catch{return[]}})(),view='all',category='Все',user=null,registerMode=false,postAfterLogin=false;
 let activeStories=[];
 const $=id=>document.getElementById(id), money=n=>Number(n)>0?Number(n).toLocaleString('tg-TJ')+' сомонӣ':'Нарх мувофиқа мешавад';
@@ -576,7 +577,7 @@ function render(){
  }
  if(view==='profile'){
   $('listTitle').textContent='Профиль';
-  const displayName=currentProfile?.displayName||'Имя пользователя';
+  const displayName=currentProfile?.displayName||'Войдите в аккаунт';
   $('cards').innerHTML='<section class="profile-screen">'+
    '<div class="profile-user"><div class="profile-avatar">♙</div><div class="profile-user-name">'+escapeHtml(displayName)+'</div><button class="profile-edit" id="profileEdit" aria-label="Тағйири ном">✎</button></div>'+
    '<div class="profile-stats"><button class="profile-stat" id="profileMine"><span class="stat-icon">▧</span><b id="myAdCount">'+mine.length+'</b><span>Эълонҳо</span></button><button class="profile-stat" id="profileFav"><span class="stat-icon heart">♥</span><b>'+favorites.length+'</b><span>Дӯстдоштаҳо</span></button><button class="profile-stat" id="profileWallet"><span class="stat-icon wallet-icon">▣</span><b class="wallet-label">Ҳамён</b><span class="wallet-arrow">›</span></button></div>'+
@@ -588,7 +589,7 @@ function render(){
   $('walletBanks').onclick=()=>{$('walletDetails').hidden=!$('walletDetails').hidden;};
   $('profileEdit').onclick=()=>openPersonal();
   $('profilePersonal').onclick=()=>openPersonal();
-  $('profileSupport').onclick=()=>alert('Хизматрасонии дастгирӣ ба зудӣ дастрас мешавад.');
+  $('profileSupport').onclick=()=>alert('Служба поддержки скоро будет доступна.');
   $('profileSettings').onclick=()=>openSettings();
   $('profileLogout').onclick=()=>{if(user&&confirm('Аз ҳисоб баромадан?'))auth.signOut();else if(!user)openAuth();};
   return;
@@ -762,7 +763,7 @@ function adResetWizard(){
 function openAd(){user=auth.currentUser||user;if(!user){postAfterLogin=true;openAuth();$('authMessage').textContent='Барои гузоштани эълон аввал бо рақами телефон ворид шавед.';return;}postAfterLogin=false;adResetWizard();showDialog('adDialog');}
 $('topPost').addEventListener('click',e=>{e.preventDefault();openAd();});$('navPost').addEventListener('click',e=>{e.preventDefault();openAd();});$('cancelAd').addEventListener('click',()=>{closeDialog('adDialog');adResetWizard();});
 $('accountBtn').onclick=()=>{if(user){if(confirm('Аз ҳисоб баромадан?'))auth.signOut();}else openAuth();};
-$('authClose').onclick=()=>{closeDialog('authDialog');resetPhoneAuth();};
+$('authClose').onclick=()=>{closeDialog('authDialog');resetPhoneAuth();profileAfterLogin=false;};
 $('changePhone').onclick=()=>resetPhoneAuth();
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authSubmit').disabled=true;try{
  if(authStep==='phone'){
@@ -833,7 +834,7 @@ $('otherTransportBack').addEventListener('click',()=>{ $('otherTransportPage').h
 function chooseCategory(b){returnToAllCategories=false;category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));if(category==='Недвижимость'){openRealEstatePage();return;}if(category==='Транспорт'){openVehiclePage();return;}render();}
 $('categories').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;chooseCategory(b);});
 $('stories').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;if(category==='Недвижимость'){openRealEstatePage();return;}if(category==='Транспорт'){openVehiclePage();return;}render();$('categories').scrollIntoView({behavior:'smooth',block:'start'});});
-document.querySelector('nav').addEventListener('click',e=>{let b=e.target.closest('[data-view]');if(!b)return;view=b.dataset.view;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render();window.scrollTo({top:0,behavior:'smooth'});});
+document.querySelector('nav').addEventListener('click',e=>{let b=e.target.closest('[data-view]');if(!b)return;if(b.dataset.view==='profile'&&!user){profileAfterLogin=true;openAuth();return;}view=b.dataset.view;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render();window.scrollTo({top:0,behavior:'smooth'});});
 $('cards').addEventListener('click',e=>{let f=e.target.closest('[data-fav]');if(f){let id=f.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];localStorage.setItem('bozor_favorites',JSON.stringify(favorites));render();return;}let d=e.target.closest('[data-detail]');if(d){let a=[...ads,...mine,...seed].find(x=>x.id===d.dataset.detail);if(!a)return;$('detailBody').innerHTML='<h2>'+escapeHtml(a.name)+'</h2><p><b>'+money(a.price)+'</b></p><p>📍 '+escapeHtml(a.city)+' · '+escapeHtml(normalizeCategory(a.category))+'</p><p>'+escapeHtml(a.description||'Маълумоти иловагӣ нест')+'</p>'+(a.phone?'<p>☎️ <a href="tel:'+escapeHtml(a.phone)+'">'+escapeHtml(a.phone)+'</a></p>':'')+'<div class="actions"><button class="primary" id="closeDetail" >Закрыть</button></div>';showDialog('detailDialog');$('closeDetail').onclick=()=>closeDialog('detailDialog');}});
 async function ensureDisplayName(u){
  currentProfile=null;
@@ -861,6 +862,7 @@ $('nameForm').addEventListener('submit',async e=>{
   const ref=db.collection('userProfiles').doc(auth.currentUser.uid);
   await ref.set({displayName:name,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   currentProfile={displayName:name};
+  if(profileAfterLogin){view='profile';profileAfterLogin=false;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='profile'));}
   closeDialog('nameDialog');
   $('accountBtn').textContent=name;
   render();
@@ -870,10 +872,11 @@ $('nameForm').addEventListener('submit',async e=>{
 });
 auth.onAuthStateChanged(async u=>{
  user=u;currentProfile=null;
+ if(!u){profileAfterLogin=false;if(view==='profile'){view='all';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='all'));}}
  $('accountBtn').textContent=u?'Ҳисоб':'Воридшавӣ';
  if(u){
   const hasName=await ensureDisplayName(u);
-  if(hasName){$('accountBtn').textContent=currentProfile.displayName;if(postAfterLogin){postAfterLogin=false;adResetWizard();showDialog('adDialog');}}
+  if(hasName){$('accountBtn').textContent=currentProfile.displayName;if(profileAfterLogin){profileAfterLogin=false;view='profile';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='profile'));}if(postAfterLogin){postAfterLogin=false;adResetWizard();showDialog('adDialog');}}
  }else if(postAfterLogin){openAuth();}
  await refreshAds();
  await loadStories();
