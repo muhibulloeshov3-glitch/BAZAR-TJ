@@ -192,6 +192,44 @@ nav b{font-size:26px}
 .all-category-row{width:100%;min-height:82px;display:flex;align-items:center;gap:15px;padding:9px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);text-align:left;font-size:17px;font-weight:800;box-shadow:0 3px 10px #18345b10}
 .all-category-row img{width:64px;height:64px;flex:0 0 64px;border-radius:12px;object-fit:cover;background:#edf3ff}
 .all-category-row span{flex:1}.all-category-row b{font-size:27px;color:var(--blue);font-weight:500}
+
+/* Mobile fixes: safe top inset and readable all-categories page in either theme */
+.all-categories-page{
+  padding: max(env(safe-area-inset-top), 28px) 14px 28px;
+  background:#f5f8ff;
+  color:#17233f;
+}
+.all-categories-head{
+  color:#17233f;
+  padding:10px 15px;
+  min-height:60px;
+  margin:0 -14px 12px;
+}
+.all-categories-back{
+  width:40px;
+  height:40px;
+  flex:0 0 40px;
+  display:grid;
+  place-items:center;
+  background:#e8f0ff;
+  color:#0759df;
+  font-size:28px;
+  line-height:1;
+}
+.all-category-row{
+  min-height:76px;
+  gap:12px;
+  padding:8px 12px;
+  color:#17233f;
+  font-size:16px;
+}
+.all-category-row img{
+  width:58px;
+  height:58px;
+  flex-basis:58px;
+}
+.all-category-row b{color:#0759df;font-size:25px}
+
 </style>
 </head>
 <body>
