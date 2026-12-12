@@ -537,6 +537,9 @@ let profileAfterLogin=false;
 let ads=[],mine=[],currentProfile=null,favorites=(()=>{try{return JSON.parse(localStorage.getItem('bozor_favorites'))||[]}catch{return[]}})(),view='all',category='Все',user=null,registerMode=false,postAfterLogin=false;
 let activeStories=[];
 const $=id=>document.getElementById(id), money=n=>Number(n)>0?Number(n).toLocaleString('tg-TJ')+' сомонӣ':'Нарх мувофиқа мешавад';
+// Bind the hamburger menu immediately so later page initialization cannot leave it inactive.
+$('profileMenuToggle').onclick=()=>{const menu=$('profileQuickMenu');if(!menu)return;const opening=menu.hidden;if(opening&&typeof updateQuickMenuUser==='function')updateQuickMenuUser();menu.hidden=!opening;$('profileMenuToggle').setAttribute('aria-expanded',String(opening));};
+document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const menu=$('profileQuickMenu'),toggle=$('profileMenuToggle');if(menu)menu.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false');}});
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderStoryStrip(){
  const mineStories=activeStories.filter(s=>user&&s.ownerUid===user.uid).sort((a,b)=>b.createdAt.toMillis()-a.createdAt.toMillis());
@@ -886,7 +889,7 @@ $('categories').addEventListener('click',e=>{let b=e.target.closest('[data-cat]'
 $('stories').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;if(category==='Недвижимость'){openRealEstatePage();return;}if(category==='Транспорт'){openVehiclePage();return;}render();$('categories').scrollIntoView({behavior:'smooth',block:'start'});});
 document.querySelector('nav').addEventListener('click',e=>{let b=e.target.closest('[data-view]');if(!b)return;view=b.dataset.view;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render();window.scrollTo({top:0,behavior:'smooth'});});
 function updateQuickMenuUser(){ const signedIn=!!(auth.currentUser||user); $('quickMenuUserName').textContent=currentProfile?.displayName||''; $('quickMenuUserPhone').textContent=(auth.currentUser?.phoneNumber||user?.phoneNumber||''); $('quickMenuApproved').classList.toggle('active',signedIn); $('quickMenuRejected').classList.toggle('active',!signedIn); }
-$('profileMenuToggle').addEventListener('click',()=>{const menu=$('profileQuickMenu');const opening=menu.hidden;if(opening)updateQuickMenuUser();menu.hidden=!opening;$('profileMenuToggle').setAttribute('aria-expanded',String(opening));});
+$('profileMenuToggle').onclick=()=>{const menu=$('profileQuickMenu');if(!menu)return;const opening=menu.hidden;if(opening&&typeof updateQuickMenuUser==='function')updateQuickMenuUser();menu.hidden=!opening;$('profileMenuToggle').setAttribute('aria-expanded',String(opening));};
 $('openProfileFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');view='profile';render();window.scrollTo({top:0,behavior:'smooth'});});
 const closeQuickMenu=()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');};
 $('openSettingsFromMenu').addEventListener('click',()=>{closeQuickMenu();openSettings();});
