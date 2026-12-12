@@ -92,6 +92,24 @@ main{padding:8px 14px 24px}
 .story img{border:3px solid #fff;outline:2px solid #0870ef}
 .story-create .story-plus{display:grid;place-items:center;margin:0 auto 7px;border-radius:50%;font-size:42px;line-height:1;color:#fff;background:linear-gradient(135deg,#ff3e8d,#8239ed,#ff9a22);outline:2px solid #e34a9a;box-shadow:0 2px 8px #6a35b533}
 .story-create span:last-child{display:block;white-space:normal;line-height:1.05}
+.story-create{position:relative}
+.story-avatar{width:70px;height:70px;margin:0 auto 7px;border-radius:50%;display:grid;place-items:center;background:#e9edf4;color:#64748b;font-size:30px;border:3px solid #fff;outline:2px solid #b8c0cc;overflow:hidden;box-sizing:border-box}
+.story-avatar img{width:100%;height:100%;object-fit:cover;border:0!important;outline:0!important}
+.story-create .story-plus{position:absolute;right:1px;bottom:22px;width:25px!important;height:25px!important;margin:0;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;background:#0870ef;color:#fff;font-size:20px;line-height:1;box-shadow:0 2px 6px #0003}
+.story-create.has-story .story-avatar{outline:3px solid #e04491}
+.story-user img{outline:3px solid #e04491!important}
+.story-dialog{width:min(92vw,440px);border:0;border-radius:20px;padding:0;background:#fff;color:#17233f}
+.story-dialog::backdrop,.story-viewer-dialog::backdrop{background:#000b}
+.story-upload{padding:22px}
+.story-upload h2{margin:0 0 8px}.story-upload p{color:#64748b;font-size:13px}
+.story-upload input{width:100%;margin:12px 0;padding:12px;border:1px solid #dce3ed;border-radius:12px}
+.story-viewer-dialog{width:100%;height:100dvh;max-width:none;max-height:100dvh;margin:0;padding:0;border:0;background:#050505}
+.story-viewer{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff}
+.story-viewer img,.story-viewer video{max-width:100%;max-height:100%;object-fit:contain}
+.story-viewer-close{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 14px);right:18px;width:42px;height:42px;border:0;border-radius:50%;background:#0008;color:white;font-size:30px}
+.story-viewer-name{position:absolute;left:18px;top:calc(env(safe-area-inset-top) + 20px);color:white;font-weight:800;text-shadow:0 1px 4px #000}
+.story-user{border:0;background:transparent;padding:0;cursor:pointer}
+
 .heading{font-size:22px;margin:16px 0 12px}
 .categories{gap:10px}
 .cat{border-radius:17px;padding:0 0 7px;font-size:13px;box-shadow:0 3px 10px #18345b18}
@@ -161,7 +179,7 @@ nav b{font-size:26px}
 <header><div class="top"><div class="brand-wrap"><div class="brand"><span aria-hidden="true">🛒</span> bazar <em>tj</em></div></div><div class="search" id="globalSearch"><span>⌕</span><input id="search" type="search" placeholder="Ҷустуҷӯ дар bazar tj..."><button class="filter-btn" id="filterBtn" aria-label="Филтр">☷</button></div><div class="head-actions" hidden><button id="menuBtn"></button><button id="noticeBtn"></button><button id="accountBtn"></button><button id="moreBtn"></button><button id="topPost"></button></div></div></header>
 <main>
 <section class="stories" id="stories" aria-label="Сторис">
-<button class="story story-create" type="button" aria-label="Ҳикояи ман"><span class="story-plus">＋</span><span>Ҳикояи ман</span></button>
+<button class="story story-create" id="storyCreate" type="button" aria-label="Моя история"><span class="story-avatar" id="myStoryAvatar">👤</span><span class="story-plus">＋</span><span>Моя история</span></button>
 <button class="story" data-cat="Амвол"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=160&q=80" alt=""><span>Хона</span></button>
 <button class="story" data-cat="Мошинҳо"><img src="https://static.tildacdn.com/tild3331-3234-4234-b263-336637623735/Group_29.png?auto=format&fit=crop&w=160&q=80" alt=""><span>Транспорт</span></button>
 <button class="story" data-cat="Электроника"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=160&q=80" alt=""><span>Телефон</span></button>
@@ -419,6 +437,7 @@ nav b{font-size:26px}
 <p class="notice" id="personalMessage" hidden></p>
 </form></dialog>
 
+<dialog id="storyUploadDialog" class="story-dialog"><form class="modal story-upload" id="storyUploadForm"><h2>Моя история</h2><p>Добавьте фото или видео. История будет доступна 24 часа.</p><input id="storyFile" type="file" accept="image/*,video/*" required><div class="actions"><button type="button" class="secondary" id="storyUploadCancel">Отмена</button><button type="submit" class="primary" id="storyUploadSubmit">Опубликовать</button></div><p class="notice" id="storyUploadMessage" hidden></p></form></dialog><dialog id="storyViewerDialog" class="story-viewer-dialog"><div class="story-viewer" id="storyViewerContent"><button type="button" id="storyViewerClose" class="story-viewer-close" aria-label="Закрыть">×</button><div id="storyViewerMedia"></div><div id="storyViewerName" class="story-viewer-name"></div></div></dialog>
 <dialog id="detailDialog"><div class="modal" id="detailBody"></div></dialog>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -436,8 +455,68 @@ const seed=[
 ];
 let filterMin='',filterMax='',filterRegion='';
 let ads=[],mine=[],currentProfile=null,favorites=(()=>{try{return JSON.parse(localStorage.getItem('bozor_favorites'))||[]}catch{return[]}})(),view='all',category='Ҳама',user=null,registerMode=false,postAfterLogin=false;
+let activeStories=[];
 const $=id=>document.getElementById(id), money=n=>Number(n)>0?Number(n).toLocaleString('tg-TJ')+' сомонӣ':'Нарх мувофиқа мешавад';
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderStoryStrip(){
+ const mineStories=activeStories.filter(s=>user&&s.ownerUid===user.uid).sort((a,b)=>b.createdAt.toMillis()-a.createdAt.toMillis());
+ const latest=mineStories[0],avatar=$('myStoryAvatar'),create=$('storyCreate');
+ if(latest){avatar.innerHTML='<img src="'+escapeHtml(latest.mediaUrl)+'" alt="">';create.classList.add('has-story');}
+ else{avatar.textContent='👤';create.classList.remove('has-story');}
+ document.querySelectorAll('.story-user').forEach(el=>el.remove());
+ const anchor=$('storyCreate');
+ activeStories.filter(s=>!user||s.ownerUid!==user.uid).forEach(s=>{
+  const b=document.createElement('button');b.type='button';b.className='story story-user';b.dataset.storyId=s.id;
+  const img=document.createElement('img');img.src=s.mediaUrl;img.alt='';const name=document.createElement('span');name.textContent=s.displayName||'Пользователь';
+  b.append(img,name);anchor.insertAdjacentElement('afterend',b);
+ });
+}
+async function loadStories(){
+ try{
+  const now=firebase.firestore.Timestamp.now();
+  const snap=await db.collection('stories').where('expiresAt','>',now).orderBy('expiresAt').get();
+  activeStories=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderStoryStrip();
+ }catch(err){console.warn('Stories unavailable:',err);}
+}
+function showStory(story){
+ if(!story||!story.mediaUrl)return;
+ const host=$('storyViewerMedia');
+ host.innerHTML=story.mediaType==='video'?'<video src="'+escapeHtml(story.mediaUrl)+'" controls autoplay playsinline></video>':'<img src="'+escapeHtml(story.mediaUrl)+'" alt="Story">';
+ $('storyViewerName').textContent=story.displayName||'Моя история';
+ showDialog('storyViewerDialog');
+}
+function openStoryUpload(){
+ if(!auth.currentUser){alert('Чтобы добавить историю, войдите по номеру телефона.');openAuth();return;}
+ $('storyFile').value='';$('storyUploadMessage').hidden=true;showDialog('storyUploadDialog');
+}
+$('storyUploadCancel').addEventListener('click',()=>closeDialog('storyUploadDialog'));
+$('storyViewerClose').addEventListener('click',()=>{const v=$('storyViewerMedia').querySelector('video');if(v)v.pause();closeDialog('storyViewerDialog');});
+$('storyCreate').addEventListener('click',e=>{
+ const mineStories=activeStories.filter(s=>user&&s.ownerUid===user.uid).sort((a,b)=>b.createdAt.toMillis()-a.createdAt.toMillis());
+ if(e.target.closest('.story-plus')||!mineStories.length){openStoryUpload();return;}
+ showStory(mineStories[0]);
+});
+$('stories').addEventListener('click',e=>{
+ const b=e.target.closest('[data-story-id]');if(!b)return;
+ const story=activeStories.find(s=>s.id===b.dataset.storyId);if(story)showStory(story);
+});
+$('storyUploadForm').addEventListener('submit',async e=>{
+ e.preventDefault();const file=$('storyFile').files[0],btn=$('storyUploadSubmit');
+ if(!file){$('storyUploadMessage').textContent='Выберите фото или видео.';$('storyUploadMessage').hidden=false;return;}
+ if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){$('storyUploadMessage').textContent='Поддерживаются только фото и видео.';$('storyUploadMessage').hidden=false;return;}
+ if(file.size>20*1024*1024){$('storyUploadMessage').textContent='Максимальный размер файла — 20 МБ.';$('storyUploadMessage').hidden=false;return;}
+ btn.disabled=true;btn.textContent='Загрузка...';
+ try{
+  const uid=auth.currentUser.uid,created=Date.now(),path='stories/'+uid+'/'+created+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const ref=storage.ref(path);await ref.put(file,{contentType:file.type});
+  const url=await ref.getDownloadURL(),now=firebase.firestore.Timestamp.now(),expires=firebase.firestore.Timestamp.fromMillis(Date.now()+24*60*60*1000);
+  await db.collection('stories').add({ownerUid:uid,displayName:currentProfile?.displayName||'Пользователь',mediaUrl:url,storagePath:path,mediaType:file.type.startsWith('video/')?'video':'image',createdAt:now,expiresAt:expires});
+  closeDialog('storyUploadDialog');await loadStories();alert('История опубликована на 24 часа.');
+ }catch(err){$('storyUploadMessage').textContent='Не удалось опубликовать: '+(err.message||'ошибка');$('storyUploadMessage').hidden=false;}
+ finally{btn.disabled=false;btn.textContent='Опубликовать';}
+});
+
 function render(){
  const home=view==='all';
  $('stories').hidden=!home;$('categoriesHeading').hidden=!home;$('categories').hidden=!home;$('recentHeader').hidden=!home;$('globalSearch').hidden=!home;
@@ -496,7 +575,7 @@ let confirmationResult=null,recaptchaVerifier=null,authStep='phone';
 /* Complete interface language layer: translates original UI strings only, never user-written ad content. */
 const UI_TRANSLATIONS={
  ru:{
- 'Категорияҳо':'Категории','Огоҳинома':'Уведомления','Избранное':'Избранное','Меню':'Меню','Эълони нав':'Новое объявление','Ҷустуҷӯ дар BOZOR TJ...':'Поиск в BOZOR TJ...','Ҷустуҷӯ дар bazar tj...':'Поиск в bazar tj...',
+ 'Моя история':'Моя история','Выберите фото или видео.':'Выберите фото или видео.','Поддерживаются только фото и видео.':'Поддерживаются только фото и видео.','Максимальный размер файла — 20 МБ.':'Максимальный размер файла — 20 МБ.','Загрузка...':'Загрузка...','Опубликовать':'Опубликовать','Отмена':'Отмена','Добавьте фото или видео. История будет доступна 24 часа.':'Добавьте фото или видео. История будет доступна 24 часа.','Категорияҳо':'Категории','Огоҳинома':'Уведомления','Избранное':'Избранное','Меню':'Меню','Эълони нав':'Новое объявление','Ҷустуҷӯ дар BOZOR TJ...':'Поиск в BOZOR TJ...','Ҷустуҷӯ дар bazar tj...':'Поиск в bazar tj...',
  'Хона':'Недвижимость','Транспорт':'Транспорт','Телефон':'Телефоны','Компьютер':'Компьютеры','Либос':'Одежда','Бештар':'Ещё','Строительство':'Строительство','Электрика':'Электрика','Техникаи маишӣ':'Бытовая техника',
  'Категорияҳо':'Категории','Эълонҳои охирин':'Последние объявления','Ҳамаи эълонҳо →':'Все объявления →','Навтарин':'Сначала новые','Аввал арзон':'Сначала дешёвые','Аввал қимат':'Сначала дорогие',
  'Асосӣ':'Главная','Эълон':'Объявление','Чат':'Чат','Профил':'Профиль','Дӯстдоштаҳо':'Избранное','Эълонҳои ман':'Мои объявления','Эълонҳо':'Объявления','Ҳама':'Все',
@@ -507,7 +586,7 @@ const UI_TRANSLATIONS={
  'Номи мол ё хизмат':'Название товара или услуги','Чиро ба фурӯш мегузоред ё кадом хизматро пешниҳод мекунед?':'Что вы продаёте или какую услугу предлагаете?','Номи эълон':'Название объявления','Масалан, iPhone 13':'Например, iPhone 13','Нархро нависед':'Укажите цену','Нархро бо сомонӣ нишон диҳед.':'Укажите цену в сомони.','Нарх (сомонӣ)':'Цена (сомони)','Нарх мувофиқа мешавад':'Цена договорная','Нарх мувофиқа мешавад':'Цена договорная','Категорияро интихоб кунед':'Выберите категорию','Эълонатон ба кадом гурӯҳ дохил мешавад?':'К какой категории относится объявление?','Категория':'Категория','Интихоб кунед':'Выберите','Суратҳои мол':'Фотографии товара','То 5 сурат илова кунед. Сурат ба харидор барои шинохтани мол ёрӣ медиҳад.':'Добавьте до 5 фотографий. Они помогут покупателю узнать товар.','Интихоби суратҳо':'Выбрать фотографии','Суратҳо ихтиёрӣ ҳастанд. Метавонед ин қадамро гузаред.':'Фотографии необязательны. Этот шаг можно пропустить.','Ҷойгиршавӣ':'Местоположение','Эълон дар кадом шаҳр ё ноҳия аст?':'В каком городе или районе находится товар?','Шаҳр ё ноҳия':'Город или район','Масалан, Душанбе':'Например, Душанбе','Маълумоти иловагӣ':'Дополнительная информация','Ҳолат, хусусиятҳо ва маълумоти муҳимро нависед.':'Укажите состояние, характеристики и важные сведения.','Тавсифи эълон':'Описание объявления','Масалан, ҳолати мол, андоза, сол, хусусиятҳо...':'Например, состояние, размер, год, характеристики...','Рақами тамос':'Контактный номер','Харидорон бо рақами тасдиқшудаи ҳисоби шумо тамос мегиранд.':'Покупатели смогут связаться с вами по подтверждённому номеру аккаунта.','Рақами телефони аккаунт':'Номер телефона аккаунта','Ин рақам аз ҳисоби тасдиқшудаи шумо гирифта мешавад ва барои эълон иваз карда намешавад. Барои истифодаи рақами дигар, аввал рақами ҳисоби худро тағйир дода, онро бо SMS тасдиқ кунед.':'Этот номер берётся из подтверждённого аккаунта и не может быть изменён в объявлении. Чтобы использовать другой номер, измените номер аккаунта и подтвердите его по SMS.','Санҷиши эълон':'Проверка объявления','Маълумотро бодиққат бинед. Агар чизе нодуруст бошад, ба қадами пешина баргардед.':'Внимательно проверьте данные. Если есть ошибка, вернитесь к предыдущему шагу.','Бале, ман маълумоти воридкардаамро тасдиқ мекунам ва розӣ ҳастам, ки эълон барои санҷиш фиристода шавад.':'Я подтверждаю введённые данные и согласен отправить объявление на проверку.','Қафо':'Назад','Бале, фиристодан':'Да, отправить','Воридшавӣ бо телефон':'Вход по телефону','SMS-коди 6-рақама':'6-значный SMS-код','Рақами телефонро бо рамзи кишвар ворид кунед. Барои Тоҷикистон: +992.':'Введите номер телефона с кодом страны. Для Таджикистана: +992.','Ирсоли SMS-код':'Отправить SMS-код','Тағйири рақам':'Изменить номер','Барои гузоштани эълон аввал бо рақами телефон ворид шавед.':'Чтобы разместить объявление, сначала войдите по номеру телефона.','Тасдиқи код':'Подтвердить код','SMS-кодро ворид кунед':'Введите SMS-код','Рақамро бо формати байналмилалӣ нависед, масалан +992900000000.':'Введите номер в международном формате, например +992900000000.','SMS-коди 6-рақамаро дуруст ворид кунед.':'Введите правильный 6-значный SMS-код.','Рақами телефон нодуруст аст.':'Неверный номер телефона.','Кӯшишҳо зиёд шуданд. Баъдтар такрор кунед.':'Слишком много попыток. Повторите позже.','Воридшавӣ бо телефон ҳоло дар Firebase фаъол нест.':'Вход по телефону пока не включён в Firebase.','Хато: ':'Ошибка: ','Пешнамоиши сурат':'Предпросмотр фото','То 5 сурат интихоб кунед.':'Выберите не более 5 фотографий.','Барои фиристодан, дурустии маълумотро тасдиқ кунед.':'Подтвердите правильность данных перед отправкой.','Фиристода мешавад...':'Отправка...','Эълон қабул шуд. Пас аз санҷиши мудир нашр мешавад.':'Объявление принято. Оно будет опубликовано после проверки администратором.','Эълон нигоҳ дошта нашуд: ':'Не удалось сохранить объявление: ','Хатои номаълум':'Неизвестная ошибка','Огоҳиномаҳои нав ҳоло нестанд.':'Новых уведомлений пока нет.','Нарх мувофиқа мешавад':'Цена договорная','Нест':'Нет','Илова нашудааст':'Не добавлено','Ном':'Название','Нарх':'Цена','Суратҳо':'Фотографии','Телефон':'Телефон','Шаҳр / ноҳия':'Город / район','Маълумот':'Подробнее','Маълумоти иловагӣ нест':'Нет дополнительной информации','Эълон ёфт нашуд.':'Объявления не найдены.','Номи истифодабаранда':'Имя пользователя','Эълонҳо':'Объявления','Сабт мешавад...':'Сохранение...','Ному насабро дуруст нависед.':'Введите корректные имя и фамилию.','Маълумоти шахсӣ сабт шуд.':'Личные данные сохранены.','Хато ҳангоми сабт: ':'Ошибка при сохранении: ','Ном сабт нашуд: ':'Не удалось сохранить имя: ','Профил бор нашуд. Лутфан интернет ва иҷозатҳои Firebase-ро санҷед.':'Не удалось загрузить профиль. Проверьте интернет и разрешения Firebase.','Ҳисоб':'Аккаунт','Воридшавӣ':'Войти','Аз ҳисоб баромадан?':'Выйти из аккаунта?','Маълумот':'Подробнее'
  },
  en:{
- 'Категорияҳо':'Categories','Огоҳинома':'Notifications','Избранное':'Favorites','Меню':'Menu','Эълони нав':'New listing','Ҷустуҷӯ дар BOZOR TJ...':'Search BOZOR TJ...',
+ 'Моя история':'My story','Выберите фото или видео.':'Choose a photo or video.','Поддерживаются только фото и видео.':'Only photos and videos are supported.','Максимальный размер файла — 20 МБ.':'Maximum file size is 20 MB.','Загрузка...':'Uploading...','Опубликовать':'Publish','Отмена':'Cancel','Добавьте фото или видео. История будет доступна 24 часа.':'Add a photo or video. Your story will be available for 24 hours.','Категорияҳо':'Categories','Огоҳинома':'Notifications','Избранное':'Favorites','Меню':'Menu','Эълони нав':'New listing','Ҷустуҷӯ дар BOZOR TJ...':'Search BOZOR TJ...',
  'Хона':'Real estate','Транспорт':'Transport','Телефон':'Phones','Компьютер':'Computers','Либос':'Clothing','Бештар':'More','Строительство':'Construction','Электрика':'Electrical','Техникаи маишӣ':'Home appliances',
  'Эълонҳои охирин':'Latest listings','Ҳамаи эълонҳо →':'All listings →','Навтарин':'Newest first','Аввал арзон':'Lowest price first','Аввал қимат':'Highest price first',
  'Асосӣ':'Home','Эълон':'Post','Чат':'Chat','Профил':'Profile','Дӯстдоштаҳо':'Favorites','Эълонҳои ман':'My listings','Эълонҳо':'Listings','Ҳама':'All',
@@ -742,6 +821,7 @@ auth.onAuthStateChanged(async u=>{
   if(hasName){$('accountBtn').textContent=currentProfile.displayName;if(postAfterLogin){postAfterLogin=false;adResetWizard();showDialog('adDialog');}}
  }else if(postAfterLogin){openAuth();}
  await refreshAds();
+ await loadStories();
 });
 </script>
 </body></html>
