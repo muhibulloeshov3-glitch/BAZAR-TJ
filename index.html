@@ -233,6 +233,18 @@ nav b{font-size:26px}
  </div>
 </section>
 
+<section class="realestate-page" id="vehiclePage" hidden aria-label="Зеркатегорияҳои автомобиль">
+ <div class="realestate-head"><button class="realestate-back" id="vehicleBack" type="button" aria-label="Бозгашт">‹</button><div class="realestate-title">Транспорт</div></div>
+ <div class="realestate-grid" id="vehicleGrid">
+  <div class="realestate-item">Запчасти и принадлежности <span>0</span></div>
+  <div class="realestate-item">Другой транспорт <span>0</span></div>
+  <div class="realestate-item">Легковые автомобили <span>0</span></div>
+  <div class="realestate-item">Автосервис и ремонт <span>0</span></div>
+  <div class="realestate-item">Мото транспорт <span>0</span></div>
+  <div class="realestate-item">Прицепы и контейнеры <span>0</span></div>
+  <div class="realestate-item">Коммерческий транспорт <span>0</span></div>
+ </div>
+</section>
 <nav><button class="active" data-view="all"><b>◆</b>Асосӣ</button><button data-view="favorites"><b>♡</b>Избранное</button><button id="navPost"><b>＋</b>Эълон</button><button data-view="chat"><b>▤</b>Паёмҳо</button><button data-view="profile"><b>♙</b>Профил</button></nav>
 <dialog id="adDialog"><form class="modal wizard-modal" id="adForm">
 <div class="wizard-top"><span class="wizard-kicker">BOZOR TJ · Эълони нав</span><button type="button" class="wizard-x" id="cancelAd" aria-label="Пӯшидан">×</button></div>
@@ -532,12 +544,14 @@ $('filterAccept').onclick=()=>{
  closeFilterPage();render();window.scrollTo({top:0,behavior:'smooth'});
 };$('allAdsBtn').onclick=()=>{view='all';category='Ҳама';document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.cat==='Ҳама'));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='all'));render();};
 $('toggleCategories').addEventListener('click',()=>{const expanded=$('toggleCategories').getAttribute('aria-expanded')==='true';$('categories').querySelectorAll('.cat[hidden]').forEach(x=>x.hidden=expanded);$('toggleCategories').setAttribute('aria-expanded',String(!expanded));$('toggleCategories').innerHTML=expanded?'<span class="grid-icon">▦</span>Ҳамаи рубрикаҳо':'<span class="grid-icon">▦</span>Пинҳон кардани рубрикаҳо';});
-function openRealEstatePage(){ $('realEstatePage').hidden=false; document.body.style.overflow='hidden'; window.scrollTo(0,0); }
+function openRealEstatePage(){ $('realEstatePage').hidden=false; $('vehiclePage').hidden=true; document.body.style.overflow='hidden'; window.scrollTo(0,0); }
 function closeRealEstatePage(){ $('realEstatePage').hidden=true; document.body.style.overflow=''; }
 $('realEstateBack').addEventListener('click',closeRealEstatePage);
-function chooseCategory(b){category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));if(category==='Амвол'){openRealEstatePage();return;}render();}
+function openVehiclePage(){ $('vehiclePage').hidden=false; $('realEstatePage').hidden=true; document.body.style.overflow='hidden'; window.scrollTo(0,0); }
+$('vehicleBack').addEventListener('click',()=>{ $('vehiclePage').hidden=true; document.body.style.overflow=''; });
+function chooseCategory(b){category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();}
 $('categories').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;chooseCategory(b);});
-$('stories').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;if(category==='Амвол'){openRealEstatePage();return;}render();$('categories').scrollIntoView({behavior:'smooth',block:'start'});});
+$('stories').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();$('categories').scrollIntoView({behavior:'smooth',block:'start'});});
 document.querySelector('nav').addEventListener('click',e=>{let b=e.target.closest('[data-view]');if(!b)return;view=b.dataset.view;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render();window.scrollTo({top:0,behavior:'smooth'});});
 $('cards').addEventListener('click',e=>{let f=e.target.closest('[data-fav]');if(f){let id=f.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];localStorage.setItem('bozor_favorites',JSON.stringify(favorites));render();return;}let d=e.target.closest('[data-detail]');if(d){let a=[...ads,...mine,...seed].find(x=>x.id===d.dataset.detail);if(!a)return;$('detailBody').innerHTML='<h2>'+escapeHtml(a.name)+'</h2><p><b>'+money(a.price)+'</b></p><p>📍 '+escapeHtml(a.city)+' · '+escapeHtml(a.category)+'</p><p>'+escapeHtml(a.description||'Маълумоти иловагӣ нест')+'</p>'+(a.phone?'<p>☎️ <a href="tel:'+escapeHtml(a.phone)+'">'+escapeHtml(a.phone)+'</a></p>':'')+'<div class="actions"><button class="primary" id="closeDetail">Пӯшидан</button></div>';showDialog('detailDialog');$('closeDetail').onclick=()=>closeDialog('detailDialog');}});
 async function ensureDisplayName(u){
