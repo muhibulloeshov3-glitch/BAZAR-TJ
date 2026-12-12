@@ -93,11 +93,11 @@ main{padding:8px 14px 24px}
 .story-create .story-plus{display:grid;place-items:center;margin:0 auto 7px;border-radius:50%;font-size:42px;line-height:1;color:#fff;background:linear-gradient(135deg,#ff3e8d,#8239ed,#ff9a22);outline:2px solid #e34a9a;box-shadow:0 2px 8px #6a35b533}
 .story-create span:last-child{display:block;white-space:normal;line-height:1.05}
 .story-create{position:relative}
-.story-avatar{width:70px;height:70px;margin:0 auto 7px;border-radius:50%;display:grid;place-items:center;background:#e9edf4;color:#64748b;font-size:30px;border:3px solid #fff;outline:2px solid #b8c0cc;overflow:hidden;box-sizing:border-box}
+.story-avatar{width:70px;height:70px;margin:0 auto 7px;border-radius:50%;display:grid;place-items:center;background:#aeb6c2;border:3px solid #fff;outline:2px solid #8d98a8;overflow:hidden;box-sizing:border-box}
 .story-avatar img{width:100%;height:100%;object-fit:cover;border:0!important;outline:0!important}
 .story-create .story-plus{position:absolute;right:1px;bottom:22px;width:25px!important;height:25px!important;margin:0;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;background:#0870ef;color:#fff;font-size:20px;line-height:1;box-shadow:0 2px 6px #0003}
 .story-create.has-story .story-avatar{outline:3px solid #e04491}
-.story-user img{outline:3px solid #e04491!important}
+.story-user img{outline:3px solid #e04491!important}.story-category{display:block;font-size:9px;color:#68758a;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76px}.story-upload select{width:100%;margin:8px 0 12px;padding:12px;border:1px solid #dce3ed;border-radius:12px;background:#fff}
 .story-dialog{width:min(92vw,440px);border:0;border-radius:20px;padding:0;background:#fff;color:#17233f}
 .story-dialog::backdrop,.story-viewer-dialog::backdrop{background:#000b}
 .story-upload{padding:22px}
@@ -179,13 +179,7 @@ nav b{font-size:26px}
 <header><div class="top"><div class="brand-wrap"><div class="brand"><span aria-hidden="true">🛒</span> bazar <em>tj</em></div></div><div class="search" id="globalSearch"><span>⌕</span><input id="search" type="search" placeholder="Ҷустуҷӯ дар bazar tj..."><button class="filter-btn" id="filterBtn" aria-label="Филтр">☷</button></div><div class="head-actions" hidden><button id="menuBtn"></button><button id="noticeBtn"></button><button id="accountBtn"></button><button id="moreBtn"></button><button id="topPost"></button></div></div></header>
 <main>
 <section class="stories" id="stories" aria-label="Сторис">
-<button class="story story-create" id="storyCreate" type="button" aria-label="Моя история"><span class="story-avatar" id="myStoryAvatar">👤</span><span class="story-plus">＋</span><span>Моя история</span></button>
-<button class="story" data-cat="Амвол"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=160&q=80" alt=""><span>Хона</span></button>
-<button class="story" data-cat="Мошинҳо"><img src="https://static.tildacdn.com/tild3331-3234-4234-b263-336637623735/Group_29.png?auto=format&fit=crop&w=160&q=80" alt=""><span>Транспорт</span></button>
-<button class="story" data-cat="Электроника"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=160&q=80" alt=""><span>Телефон</span></button>
-<button class="story" data-cat="Компютер"><img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=160&q=80" alt=""><span>Компютер</span></button>
-<button class="story" data-cat="Либос"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=160&q=80" alt=""><span>Либос</span></button>
-<button class="story" data-cat="Сохтмон"><img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=160&q=80" alt=""><span>Бештар</span></button>
+<button class="story story-create" id="storyCreate" type="button" aria-label="Моя история"><span class="story-avatar" id="myStoryAvatar"></span><span class="story-plus">＋</span><span>Моя история</span></button>
 </section>
 <div class="heading" id="categoriesHeading">Категорияҳо</div><section class="categories" id="categories">
 <button class="cat" data-cat="Амвол"><img class="cat-photo" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80" alt=""><span>Хона</span></button>
@@ -437,7 +431,7 @@ nav b{font-size:26px}
 <p class="notice" id="personalMessage" hidden></p>
 </form></dialog>
 
-<dialog id="storyUploadDialog" class="story-dialog"><form class="modal story-upload" id="storyUploadForm"><h2>Моя история</h2><p>Добавьте фото или видео. История будет доступна 24 часа.</p><input id="storyFile" type="file" accept="image/*,video/*" required><div class="actions"><button type="button" class="secondary" id="storyUploadCancel">Отмена</button><button type="submit" class="primary" id="storyUploadSubmit">Опубликовать</button></div><p class="notice" id="storyUploadMessage" hidden></p></form></dialog><dialog id="storyViewerDialog" class="story-viewer-dialog"><div class="story-viewer" id="storyViewerContent"><button type="button" id="storyViewerClose" class="story-viewer-close" aria-label="Закрыть">×</button><div id="storyViewerMedia"></div><div id="storyViewerName" class="story-viewer-name"></div></div></dialog>
+<dialog id="storyUploadDialog" class="story-dialog"><form class="modal story-upload" id="storyUploadForm"><h2>Моя история</h2><p>Добавьте фото или видео. История будет доступна 24 часа.</p><label for="storyCategory">Категория истории</label><select id="storyCategory" required><option value="">Выберите категорию</option><option>Амвол</option><option>Мошинҳо</option><option>Электроника</option><option>Компютер</option><option>Либос</option><option>Сохтмон</option><option>Хизматрасонӣ</option><option>Дигар</option></select><input id="storyFile" type="file" accept="image/*,video/*" required><div class="actions"><button type="button" class="secondary" id="storyUploadCancel">Отмена</button><button type="submit" class="primary" id="storyUploadSubmit">Опубликовать</button></div><p class="notice" id="storyUploadMessage" hidden></p></form></dialog><dialog id="storyViewerDialog" class="story-viewer-dialog"><div class="story-viewer" id="storyViewerContent"><button type="button" id="storyViewerClose" class="story-viewer-close" aria-label="Закрыть">×</button><div id="storyViewerMedia"></div><div id="storyViewerName" class="story-viewer-name"></div></div></dialog>
 <dialog id="detailDialog"><div class="modal" id="detailBody"></div></dialog>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -462,13 +456,13 @@ function renderStoryStrip(){
  const mineStories=activeStories.filter(s=>user&&s.ownerUid===user.uid).sort((a,b)=>b.createdAt.toMillis()-a.createdAt.toMillis());
  const latest=mineStories[0],avatar=$('myStoryAvatar'),create=$('storyCreate');
  if(latest){avatar.innerHTML='<img src="'+escapeHtml(latest.mediaUrl)+'" alt="">';create.classList.add('has-story');}
- else{avatar.textContent='👤';create.classList.remove('has-story');}
+ else{avatar.innerHTML='';create.classList.remove('has-story');}
  document.querySelectorAll('.story-user').forEach(el=>el.remove());
  const anchor=$('storyCreate');
  activeStories.filter(s=>!user||s.ownerUid!==user.uid).forEach(s=>{
   const b=document.createElement('button');b.type='button';b.className='story story-user';b.dataset.storyId=s.id;
-  const img=document.createElement('img');img.src=s.mediaUrl;img.alt='';const name=document.createElement('span');name.textContent=s.displayName||'Пользователь';
-  b.append(img,name);anchor.insertAdjacentElement('afterend',b);
+  const img=document.createElement('img');img.src=s.mediaUrl;img.alt='';const name=document.createElement('span');name.textContent=s.displayName||'Пользователь';const cat=document.createElement('small');cat.className='story-category';cat.textContent=s.category||'Дигар';
+  b.append(img,name,cat);anchor.insertAdjacentElement('afterend',b);
  });
 }
 async function loadStories(){
@@ -488,7 +482,7 @@ function showStory(story){
 }
 function openStoryUpload(){
  if(!auth.currentUser){alert('Чтобы добавить историю, войдите по номеру телефона.');openAuth();return;}
- $('storyFile').value='';$('storyUploadMessage').hidden=true;showDialog('storyUploadDialog');
+ $('storyFile').value='';$('storyCategory').value='';$('storyUploadMessage').hidden=true;showDialog('storyUploadDialog');
 }
 $('storyUploadCancel').addEventListener('click',()=>closeDialog('storyUploadDialog'));
 $('storyViewerClose').addEventListener('click',()=>{const v=$('storyViewerMedia').querySelector('video');if(v)v.pause();closeDialog('storyViewerDialog');});
@@ -502,7 +496,8 @@ $('stories').addEventListener('click',e=>{
  const story=activeStories.find(s=>s.id===b.dataset.storyId);if(story)showStory(story);
 });
 $('storyUploadForm').addEventListener('submit',async e=>{
- e.preventDefault();const file=$('storyFile').files[0],btn=$('storyUploadSubmit');
+ e.preventDefault();const file=$('storyFile').files[0],btn=$('storyUploadSubmit'),storyCategory=$('storyCategory').value;
+ if(!storyCategory){$('storyUploadMessage').textContent='Выберите категорию истории.';$('storyUploadMessage').hidden=false;return;}
  if(!file){$('storyUploadMessage').textContent='Выберите фото или видео.';$('storyUploadMessage').hidden=false;return;}
  if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){$('storyUploadMessage').textContent='Поддерживаются только фото и видео.';$('storyUploadMessage').hidden=false;return;}
  if(file.size>20*1024*1024){$('storyUploadMessage').textContent='Максимальный размер файла — 20 МБ.';$('storyUploadMessage').hidden=false;return;}
@@ -511,7 +506,7 @@ $('storyUploadForm').addEventListener('submit',async e=>{
   const uid=auth.currentUser.uid,created=Date.now(),path='stories/'+uid+'/'+created+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
   const ref=storage.ref(path);await ref.put(file,{contentType:file.type});
   const url=await ref.getDownloadURL(),now=firebase.firestore.Timestamp.now(),expires=firebase.firestore.Timestamp.fromMillis(Date.now()+24*60*60*1000);
-  await db.collection('stories').add({ownerUid:uid,displayName:currentProfile?.displayName||'Пользователь',mediaUrl:url,storagePath:path,mediaType:file.type.startsWith('video/')?'video':'image',createdAt:now,expiresAt:expires});
+  await db.collection('stories').add({ownerUid:uid,displayName:currentProfile?.displayName||'Пользователь',mediaUrl:url,storagePath:path,mediaType:file.type.startsWith('video/')?'video':'image',category:storyCategory,createdAt:now,expiresAt:expires});
   closeDialog('storyUploadDialog');await loadStories();alert('История опубликована на 24 часа.');
  }catch(err){$('storyUploadMessage').textContent='Не удалось опубликовать: '+(err.message||'ошибка');$('storyUploadMessage').hidden=false;}
  finally{btn.disabled=false;btn.textContent='Опубликовать';}
