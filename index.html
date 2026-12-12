@@ -274,6 +274,11 @@ nav b{font-size:26px}
 }
 .quick-menu-home svg{flex:0 0 25px!important;display:block!important}
 
+
+/* Move the brand aside while the drawer is open so the full logo stays visible */
+.brand{transition:transform .28s ease!important;will-change:transform}
+body.menu-open .brand{transform:translateX(34px)!important}
+
 </style>
 </head>
 <body>
@@ -604,13 +609,14 @@ const $=id=>document.getElementById(id), money=n=>Number(n)>0?Number(n).toLocale
 
 $('quickMenuHome').addEventListener('click',()=>{
   $('profileQuickMenu').hidden=true;
+  document.body.classList.remove('menu-open');
   $('profileMenuToggle').setAttribute('aria-expanded','false');
   const homeNav=document.querySelector('nav [data-view="all"]');
   if(homeNav){view='all';category='Все';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===homeNav));render();}
   window.scrollTo({top:0,behavior:'smooth'});
 });
-$('profileMenuToggle').onclick=()=>{const menu=$('profileQuickMenu');if(!menu)return;const opening=menu.hidden;if(opening&&typeof updateQuickMenuUser==='function')updateQuickMenuUser();menu.hidden=!opening;$('profileMenuToggle').setAttribute('aria-expanded',String(opening));};
-const openAccountSections=()=>{if(typeof updateQuickMenuUser==='function')updateQuickMenuUser();$('accountPageUserName').textContent=$('quickMenuUserName')?.textContent||'Имя пользователя';$('accountSectionsPage').hidden=false;$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');};$('openAccountSections').addEventListener('click',openAccountSections);$('openAccountSections').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAccountSections();}});
+$('profileMenuToggle').onclick=()=>{const menu=$('profileQuickMenu');if(!menu)return;const opening=menu.hidden;if(opening&&typeof updateQuickMenuUser==='function')updateQuickMenuUser();menu.hidden=!opening;document.body.classList.toggle('menu-open',opening);$('profileMenuToggle').setAttribute('aria-expanded',String(opening));};
+const openAccountSections=()=>{if(typeof updateQuickMenuUser==='function')updateQuickMenuUser();$('accountPageUserName').textContent=$('quickMenuUserName')?.textContent||'Имя пользователя';$('accountSectionsPage').hidden=false;$('profileQuickMenu').hidden=true;document.body.classList.remove('menu-open');$('profileMenuToggle').setAttribute('aria-expanded','false');};$('openAccountSections').addEventListener('click',openAccountSections);$('openAccountSections').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAccountSections();}});
 $('closeAccountSections').onclick=()=>{$('accountSectionsPage').hidden=true;};
 document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const menu=$('profileQuickMenu'),toggle=$('profileMenuToggle');if(menu)menu.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false');}});
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
