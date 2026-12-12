@@ -236,13 +236,29 @@ nav b{font-size:26px}
 <section class="realestate-page" id="vehiclePage" hidden aria-label="Зеркатегорияҳои автомобиль">
  <div class="realestate-head"><button class="realestate-back" id="vehicleBack" type="button" aria-label="Бозгашт">‹</button><div class="realestate-title">Транспорт</div></div>
  <div class="realestate-grid" id="vehicleGrid">
-  <div class="realestate-item">Запчасти и принадлежности <span>0</span></div>
+  <button class="realestate-item" id="openPartsPage" type="button">Запчасти и принадлежности <span>0</span></button>
   <div class="realestate-item">Другой транспорт <span>0</span></div>
   <div class="realestate-item">Легковые автомобили <span>0</span></div>
   <div class="realestate-item">Автосервис и ремонт <span>0</span></div>
   <div class="realestate-item">Мото транспорт <span>0</span></div>
   <div class="realestate-item">Прицепы и контейнеры <span>0</span></div>
   <div class="realestate-item">Коммерческий транспорт <span>0</span></div>
+ </div>
+</section>
+<section class="realestate-page" id="partsPage" hidden aria-label="Запчасти и принадлежности">
+ <div class="realestate-head"><button class="realestate-back" id="partsBack" type="button" aria-label="Бозгашт">‹</button><div class="realestate-title">Запчасти и принадлежности</div></div>
+ <div class="realestate-grid">
+  <div class="realestate-item">GPS-навигаторы, регистраторы <span>0</span></div>
+  <div class="realestate-item">Запчасти для спец и сельхозтехники <span>0</span></div>
+  <div class="realestate-item">Автозапчасти <span>0</span></div>
+  <div class="realestate-item">Мотоаксессуары <span>0</span></div>
+  <div class="realestate-item">Автозвук, видео <span>0</span></div>
+  <div class="realestate-item">Мотозапчасти <span>0</span></div>
+  <div class="realestate-item">Автомасла и автохимия <span>0</span></div>
+  <div class="realestate-item">Транспорт на запчасти <span>0</span></div>
+  <div class="realestate-item">Аксессуары для авто <span>0</span></div>
+  <div class="realestate-item">Шины и диски <span>0</span></div>
+  <div class="realestate-item">Гос. номера <span>0</span></div>
  </div>
 </section>
 <nav><button class="active" data-view="all"><b>◆</b>Асосӣ</button><button data-view="favorites"><b>♡</b>Избранное</button><button id="navPost"><b>＋</b>Эълон</button><button data-view="chat"><b>▤</b>Паёмҳо</button><button data-view="profile"><b>♙</b>Профил</button></nav>
@@ -549,6 +565,8 @@ function closeRealEstatePage(){ $('realEstatePage').hidden=true; document.body.s
 $('realEstateBack').addEventListener('click',closeRealEstatePage);
 function openVehiclePage(){ $('vehiclePage').hidden=false; $('realEstatePage').hidden=true; document.body.style.overflow='hidden'; window.scrollTo(0,0); }
 $('vehicleBack').addEventListener('click',()=>{ $('vehiclePage').hidden=true; document.body.style.overflow=''; });
+$('openPartsPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('partsPage').hidden=false; window.scrollTo(0,0); });
+$('partsBack').addEventListener('click',()=>{ $('partsPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
 function chooseCategory(b){category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();}
 $('categories').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;chooseCategory(b);});
 $('stories').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();$('categories').scrollIntoView({behavior:'smooth',block:'start'});});
