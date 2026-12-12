@@ -108,6 +108,7 @@ main{padding:8px 14px 24px}
 .story-pick{min-height:116px;border:1px solid #dce3ed;border-radius:16px;background:#f7f9fc;color:#17233f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:800;cursor:pointer}
 .story-pick span{font-size:30px;line-height:1}
 .story-pick:active{transform:scale(.98)}
+.story-file-input{position:fixed;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);}
 .story-upload p{color:#64748b;font-size:13px}
 .story-viewer-dialog{width:100%;height:100dvh;max-width:none;max-height:100dvh;margin:0;padding:0;border:0;background:#050505}
 .story-viewer{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff}
@@ -437,7 +438,7 @@ nav b{font-size:26px}
 <p class="notice" id="personalMessage" hidden></p>
 </form></dialog>
 
-<dialog id="storyUploadDialog" class="story-dialog"><form class="modal story-upload" id="storyUploadForm"><div class="story-upload-top"><h2>Моя история</h2><button type="submit" class="primary" id="storyUploadSubmit" disabled>Подтвердить</button></div><div class="story-pickers"><button type="button" class="story-pick" id="storyCamera"><span>📷</span><b>Камера</b></button><button type="button" class="story-pick" id="storyGallery"><span>▧</span><b>Галерея</b></button></div><input id="storyFile" type="file" accept="image/*,video/*" hidden><p class="notice" id="storyUploadMessage" hidden></p></form></dialog><dialog id="storyViewerDialog" class="story-viewer-dialog"><div class="story-viewer" id="storyViewerContent"><button type="button" id="storyViewerClose" class="story-viewer-close" aria-label="Закрыть">×</button><div id="storyViewerMedia"></div><div id="storyViewerName" class="story-viewer-name"></div></div></dialog>
+<dialog id="storyUploadDialog" class="story-dialog"><form class="modal story-upload" id="storyUploadForm"><div class="story-upload-top"><h2>Моя история</h2><button type="submit" class="primary" id="storyUploadSubmit" disabled>Подтвердить</button></div><div class="story-pickers"><label class="story-pick" for="storyCameraInput"><span>📷</span><b>Камера</b></label><label class="story-pick" for="storyGalleryInput"><span>▧</span><b>Галерея</b></label></div><input class="story-file-input" id="storyCameraInput" type="file" accept="image/*,video/*" capture="environment"><input class="story-file-input" id="storyGalleryInput" type="file" accept="image/*,video/*"><p class="notice" id="storyUploadMessage" hidden></p></form></dialog><dialog id="storyViewerDialog" class="story-viewer-dialog"><div class="story-viewer" id="storyViewerContent"><button type="button" id="storyViewerClose" class="story-viewer-close" aria-label="Закрыть">×</button><div id="storyViewerMedia"></div><div id="storyViewerName" class="story-viewer-name"></div></div></dialog>
 <dialog id="detailDialog"><div class="modal" id="detailBody"></div></dialog>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -486,13 +487,20 @@ function showStory(story){
  $('storyViewerName').textContent=story.displayName||'Моя история';
  showDialog('storyViewerDialog');
 }
+let selectedStoryFile=null;
 function openStoryUpload(){
  if(!auth.currentUser){alert('Чтобы добавить историю, войдите по номеру телефона.');openAuth();return;}
- $('storyFile').value='';$('storyFile').removeAttribute('capture');$('storyUploadSubmit').disabled=true;$('storyUploadSubmit').textContent='Подтвердить';$('storyUploadMessage').hidden=true;showDialog('storyUploadDialog');
+ selectedStoryFile=null;$('storyCameraInput').value='';$('storyGalleryInput').value='';$('storyUploadSubmit').disabled=true;$('storyUploadSubmit').textContent='Подтвердить';$('storyUploadMessage').hidden=true;showDialog('storyUploadDialog');
 }
-$('storyCamera').addEventListener('click',()=>{$('storyFile').setAttribute('capture','environment');$('storyFile').click();});
-$('storyGallery').addEventListener('click',()=>{$('storyFile').removeAttribute('capture');$('storyFile').click();});
-$('storyFile').addEventListener('change',()=>{$('storyUploadSubmit').disabled=!$('storyFile').files.length;$('storyUploadMessage').hidden=true;});
+function handleStoryFileChange(input){
+ if(!input.files||!input.files.length)return;
+ selectedStoryFile=input.files[0];
+ $('storyCameraInput').value=input.id==='storyCameraInput'?'':$('storyCameraInput').value;
+ $('storyGalleryInput').value=input.id==='storyGalleryInput'?'':$('storyGalleryInput').value;
+ $('storyUploadSubmit').disabled=false;$('storyUploadMessage').hidden=true;
+}
+$('storyCameraInput').addEventListener('change',function(){handleStoryFileChange(this);});
+$('storyGalleryInput').addEventListener('change',function(){handleStoryFileChange(this);});
 $('storyViewerClose').addEventListener('click',()=>{const v=$('storyViewerMedia').querySelector('video');if(v)v.pause();closeDialog('storyViewerDialog');});
 $('storyCreate').addEventListener('click',e=>{
  const mineStories=activeStories.filter(s=>user&&s.ownerUid===user.uid).sort((a,b)=>b.createdAt.toMillis()-a.createdAt.toMillis());
@@ -504,7 +512,7 @@ $('stories').addEventListener('click',e=>{
  const story=activeStories.find(s=>s.id===b.dataset.storyId);if(story)showStory(story);
 });
 $('storyUploadForm').addEventListener('submit',async e=>{
- e.preventDefault();const file=$('storyFile').files[0],btn=$('storyUploadSubmit');
+ e.preventDefault();const file=selectedStoryFile,btn=$('storyUploadSubmit');
  if(!file){$('storyUploadMessage').textContent='Выберите фото или видео.';$('storyUploadMessage').hidden=false;return;}
  if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){$('storyUploadMessage').textContent='Поддерживаются только фото и видео.';$('storyUploadMessage').hidden=false;return;}
  if(file.size>20*1024*1024){$('storyUploadMessage').textContent='Максимальный размер файла — 20 МБ.';$('storyUploadMessage').hidden=false;return;}
@@ -516,7 +524,7 @@ $('storyUploadForm').addEventListener('submit',async e=>{
   await db.collection('stories').add({ownerUid:uid,displayName:currentProfile?.displayName||'Пользователь',mediaUrl:url,storagePath:path,mediaType:file.type.startsWith('video/')?'video':'image',createdAt:now,expiresAt:expires});
   closeDialog('storyUploadDialog');await loadStories();alert('История опубликована на 24 часа.');
  }catch(err){$('storyUploadMessage').textContent='Не удалось опубликовать: '+(err.message||'ошибка');$('storyUploadMessage').hidden=false;}
- finally{btn.disabled=false;btn.textContent='Подтвердить';btn.disabled=!$('storyFile').files.length;}
+ finally{btn.disabled=false;btn.textContent='Подтвердить';btn.disabled=!selectedStoryFile;}
 });
 
 function render(){
