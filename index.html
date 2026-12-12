@@ -103,6 +103,9 @@ main{padding:8px 14px 24px}
 .story-upload-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
 .story-upload-top h2{margin:0;font-size:19px}
 .story-upload-top button{white-space:nowrap;padding:11px 16px}
+.story-upload-top button.story-confirm{background:#0870ef;color:#fff;border-color:#0870ef;}
+.story-upload-top button.story-confirm:disabled{background:#0870ef;color:#fff;opacity:.55;}
+.story-expiry-note{margin:-12px 0 18px;font-size:11px!important;color:#7b8494!important;text-align:center;}
 .story-upload-top button:disabled{opacity:.45;cursor:not-allowed}
 .story-pickers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .story-pick{min-height:116px;border:1px solid #dce3ed;border-radius:16px;background:#f7f9fc;color:#17233f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:800;cursor:pointer}
@@ -438,7 +441,7 @@ nav b{font-size:26px}
 <p class="notice" id="personalMessage" hidden></p>
 </form></dialog>
 
-<dialog id="storyUploadDialog" class="story-dialog"><form class="modal story-upload" id="storyUploadForm"><div class="story-upload-top"><h2>Моя история</h2><button type="submit" class="primary" id="storyUploadSubmit" disabled>Подтвердить</button></div><div class="story-pickers"><label class="story-pick" for="storyCameraInput"><span>📷</span><b>Камера</b></label><label class="story-pick" for="storyGalleryInput"><span>▧</span><b>Галерея</b></label></div><input class="story-file-input" id="storyCameraInput" type="file" accept="image/*,video/*" capture="environment"><input class="story-file-input" id="storyGalleryInput" type="file" accept="image/*,video/*"><p class="notice" id="storyUploadMessage" hidden></p></form></dialog><dialog id="storyViewerDialog" class="story-viewer-dialog"><div class="story-viewer" id="storyViewerContent"><button type="button" id="storyViewerClose" class="story-viewer-close" aria-label="Закрыть">×</button><div id="storyViewerMedia"></div><div id="storyViewerName" class="story-viewer-name"></div></div></dialog>
+<dialog id="storyUploadDialog" class="story-dialog"><form class="modal story-upload" id="storyUploadForm"><div class="story-upload-top"><h2>Моя история</h2><button type="submit" class="primary story-confirm" id="storyUploadSubmit" disabled>Подтвердить</button></div><p class="story-expiry-note">История дар давоми 24 соат худкор нест карда мешавад.</p><div class="story-pickers"><label class="story-pick" for="storyCameraInput"><span>📷</span><b>Камера</b></label><label class="story-pick" for="storyGalleryInput"><span>▧</span><b>Галерея</b></label></div><input class="story-file-input" id="storyCameraInput" type="file" accept="image/*,video/*" capture="environment"><input class="story-file-input" id="storyGalleryInput" type="file" accept="image/*,video/*"><p class="notice" id="storyUploadMessage" hidden></p></form></dialog><dialog id="storyViewerDialog" class="story-viewer-dialog"><div class="story-viewer" id="storyViewerContent"><button type="button" id="storyViewerClose" class="story-viewer-close" aria-label="Закрыть">×</button><div id="storyViewerMedia"></div><div id="storyViewerName" class="story-viewer-name"></div></div></dialog>
 <dialog id="detailDialog"><div class="modal" id="detailBody"></div></dialog>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
