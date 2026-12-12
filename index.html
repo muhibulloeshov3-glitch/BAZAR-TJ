@@ -244,7 +244,7 @@ nav b{font-size:26px}
  <div class="realestate-head"><button class="realestate-back" id="vehicleBack" type="button" aria-label="Бозгашт">‹</button><div class="realestate-title">Транспорт</div></div>
  <div class="realestate-grid" id="vehicleGrid">
   <button class="realestate-item" id="openPartsPage" type="button">Запчасти и принадлежности <span>0</span></button>
-  <div class="realestate-item">Другой транспорт <span>0</span></div>
+  <button class="realestate-item" id="openOtherTransportPage" type="button">Другой транспорт <span>0</span></button>
   <button class="realestate-item" id="openCarMakesPage" type="button">Легковые автомобили <span>0</span></button>
   <div class="realestate-item">Автосервис и ремонт <span>0</span></div>
   <button class="realestate-item" id="openMotoPage" type="button">Мото транспорт <span>0</span></button>
@@ -392,6 +392,13 @@ nav b{font-size:26px}
   <div class="realestate-item">Грузовики <span>0</span></div>
   <div class="realestate-item">Автобусы <span>0</span></div>
   <div class="realestate-item">Легкий коммерческий транспорт <span>0</span></div>
+ </div>
+</section>
+<section class="realestate-page" id="otherTransportPage" hidden aria-label="Другой транспорт">
+ <div class="realestate-head"><button class="realestate-back" id="otherTransportBack" type="button" aria-label="Бозгашт">‹</button><div class="realestate-title">Другой транспорт</div></div>
+ <div class="realestate-grid">
+  <div class="realestate-item">Гироскутеры и электросамокаты <span>0</span></div>
+  <div class="realestate-item">Водный транспорт <span>0</span></div>
  </div>
 </section>
 <nav><button class="active" data-view="all"><b>◆</b>Асосӣ</button><button data-view="favorites"><b>♡</b>Избранное</button><button id="navPost"><b>＋</b>Эълон</button><button data-view="chat"><b>▤</b>Паёмҳо</button><button data-view="profile"><b>♙</b>Профил</button></nav>
@@ -706,6 +713,8 @@ $('openMotoPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $
 $('motoBack').addEventListener('click',()=>{ $('motoPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
 $('openCommercialPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('commercialPage').hidden=false; window.scrollTo(0,0); });
 $('commercialBack').addEventListener('click',()=>{ $('commercialPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
+$('openOtherTransportPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('otherTransportPage').hidden=false; window.scrollTo(0,0); });
+$('otherTransportBack').addEventListener('click',()=>{ $('otherTransportPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
 function chooseCategory(b){category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();}
 $('categories').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;chooseCategory(b);});
 $('stories').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;if(category==='Амвол'){openRealEstatePage();return;}if(category==='Мошинҳо'){openVehiclePage();return;}render();$('categories').scrollIntoView({behavior:'smooth',block:'start'});});
