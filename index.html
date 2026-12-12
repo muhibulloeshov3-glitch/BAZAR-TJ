@@ -877,7 +877,7 @@ function chooseCategory(b){returnToAllCategories=false;category=b.dataset.cat;do
 $('categories').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;chooseCategory(b);});
 $('stories').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;if(category==='Недвижимость'){openRealEstatePage();return;}if(category==='Транспорт'){openVehiclePage();return;}render();$('categories').scrollIntoView({behavior:'smooth',block:'start'});});
 document.querySelector('nav').addEventListener('click',e=>{let b=e.target.closest('[data-view]');if(!b)return;view=b.dataset.view;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render();window.scrollTo({top:0,behavior:'smooth'});});
-function updateQuickMenuUser(){ $('quickMenuUserName').textContent=currentProfile?.displayName||''; $('quickMenuUserPhone').textContent=auth.currentUser?.phoneNumber||''; const status=String(currentProfile?.accountStatus||currentProfile?.status||'').toLowerCase(); const approved=['approved','accepted','active','қабул','кабул'].includes(status); const rejected=!approved; $('quickMenuApproved').classList.toggle('active',approved); $('quickMenuRejected').classList.toggle('active',rejected); }
+function updateQuickMenuUser(){ const signedIn=!!(auth.currentUser||user); $('quickMenuUserName').textContent=currentProfile?.displayName||''; $('quickMenuUserPhone').textContent=(auth.currentUser?.phoneNumber||user?.phoneNumber||''); $('quickMenuApproved').classList.toggle('active',signedIn); $('quickMenuRejected').classList.toggle('active',!signedIn); }
 $('profileMenuToggle').addEventListener('click',()=>{const menu=$('profileQuickMenu');const opening=menu.hidden;if(opening)updateQuickMenuUser();menu.hidden=!opening;$('profileMenuToggle').setAttribute('aria-expanded',String(opening));});
 $('openProfileFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');view='profile';render();window.scrollTo({top:0,behavior:'smooth'});});
 const closeQuickMenu=()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');};
@@ -931,6 +931,7 @@ auth.onAuthStateChanged(async u=>{
   const hasName=await ensureDisplayName(u);
   if(hasName){$('accountBtn').textContent=currentProfile.displayName;if(profileAfterLogin){profileAfterLogin=false;view='profile';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='profile'));}if(postAfterLogin){postAfterLogin=false;adResetWizard();showDialog('adDialog');}}
  }else if(postAfterLogin){openAuth();}
+ updateQuickMenuUser();
  await refreshAds();
  await loadStories();
 });
