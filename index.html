@@ -230,6 +230,36 @@ nav b{font-size:26px}
 }
 .all-category-row b{color:#0759df;font-size:25px}
 
+
+/* BOZOR TJ repair: restore approved 4x2 home categories and readable category list */
+.categories{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:9px!important;
+  overflow:visible!important;
+  padding:2px 1px 8px!important;
+}
+.categories>.cat{
+  display:block!important;
+  width:auto!important;
+  min-width:0!important;
+  flex:none!important;
+  color:#17233f!important;
+  background:#fff!important;
+  border:1px solid #dfe5ee!important;
+}
+.categories>.cat:nth-of-type(n+9){display:none!important}
+.categories>.more-cats{display:none!important}
+.all-categories-page{background:#f5f8ff!important;color:#17233f!important}
+.all-categories-head{background:#fff!important;color:#17233f!important}
+.all-category-row{
+  background:#fff!important;
+  color:#17233f!important;
+  border-color:#dfe5ee!important;
+}
+.all-category-row span{color:#17233f!important}
+.all-category-row b{color:#0759df!important}
+
 </style>
 </head>
 <body>
