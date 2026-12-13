@@ -379,6 +379,30 @@ nav b{font-size:26px}
 .about-app-title{font-size:21px;font-weight:800;color:#14213d;margin:0 0 10px}
 .about-app-description{max-width:320px;color:#74809a;font-size:14px;line-height:1.6;margin:0}
 .about-app-version{margin-top:28px;color:#8a95a8;font-size:12px}
+
+/* Payments standalone page */
+#paymentsPage{position:fixed;inset:0;z-index:20;background:#f5f7fb;color:#14213d;overflow-y:auto;padding:env(safe-area-inset-top) 16px max(24px,env(safe-area-inset-bottom))}
+#paymentsPage[hidden]{display:none!important}
+.payments-head{height:58px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #e7ebf1;background:#f5f7fb;position:sticky;top:0;z-index:2}
+.payments-head strong{font-size:21px;color:#17233f;font-weight:800}
+.payments-back{width:42px;height:42px;border:0;border-radius:13px;background:#fff;color:#0759df;font-size:30px;line-height:1}
+.payments-intro{padding:19px 2px 14px}
+.payments-intro h2{margin:0 0 6px;font-size:19px;color:#14213d}
+.payments-intro p{margin:0;color:#74809a;font-size:13px;line-height:1.5}
+.payments-amount{background:#fff;border:1px solid #e5eaf2;border-radius:17px;padding:15px;margin:0 0 20px;box-shadow:0 4px 14px #17233f08}
+.payments-amount label{display:block;font-size:14px;font-weight:800;color:#273754;margin-bottom:10px}
+.payments-amount-wrap{display:flex;align-items:center;gap:10px;border:1.5px solid #dce5f2;border-radius:13px;padding:0 14px;height:55px}
+.payments-amount-wrap input{border:0;outline:0;min-width:0;flex:1;font-size:23px;font-weight:800;color:#17233f;background:transparent}
+.payments-amount-wrap span{font-size:16px;font-weight:800;color:#74809a}
+.payments-list-title{font-size:15px;font-weight:800;margin:0 0 11px;color:#17233f}
+.payments-providers{display:flex;flex-direction:column;gap:10px;padding-bottom:18px}
+.payment-provider{width:100%;min-height:67px;display:flex;align-items:center;gap:13px;text-align:left;padding:10px 14px;border:1px solid #e1e8f2;border-radius:15px;background:#fff;color:#17233f;box-shadow:0 3px 10px #17233f06}
+.payment-provider.selected{border:2px solid #0759df;background:#f7faff;padding:9px 13px}
+.payment-provider img{width:43px;height:43px;object-fit:contain;border-radius:10px;background:#fff}
+.payment-provider b{font-size:15px;font-weight:800;flex:1}
+.payment-provider i{font-style:normal;font-size:22px;color:#9aa6b8}
+.payment-provider.selected i{color:#0759df}
+
 </style>
 </head>
 <body>
@@ -407,6 +431,23 @@ nav b{font-size:26px}
 <details class="faq-item"><summary>20. Как связаться с администрацией BAZAR TJ?</summary><div class="faq-answer">Используйте доступный раздел сообщений или официальные контактные данные BAZAR TJ, если они опубликованы в приложении.</div></details>
 </div></section>
 <section id="aboutAppPage" hidden aria-label="О приложении"><div class="about-app-head"><button type="button" class="about-app-back" id="closeAboutApp" aria-label="Назад">‹</button><strong>О приложении</strong></div><div class="about-app-content"><div class="brand about-app-logo" aria-label="bazar tj"><span aria-hidden="true">🛒</span> bazar <em>tj</em></div><p class="about-app-description">Платформа объявлений для покупок, продаж и услуг в Таджикистане.</p></div></section>
+
+<section id="paymentsPage" hidden aria-label="Платёжи">
+  <div class="payments-head"><button type="button" class="payments-back" id="closePaymentsPage" aria-label="Назад">‹</button><strong>Платёжи</strong></div>
+  <div class="payments-intro"><h2>Пополнение баланса</h2><p>Укажите сумму в сомони и выберите способ оплаты.</p></div>
+  <div class="payments-amount"><label for="paymentAmount">Сумма платежа</label><div class="payments-amount-wrap"><input id="paymentAmount" type="number" min="1" step="1" inputmode="decimal" placeholder="0"><span>сомонӣ</span></div></div>
+  <h3 class="payments-list-title">Выберите способ оплаты</h3>
+  <div class="payments-providers">
+    <button class="payment-provider" type="button" data-provider="Alif"><img src="https://www.google.com/s2/favicons?domain=alif.tj&sz=128" alt="Alif"><b>Alif</b><i>›</i></button>
+    <button class="payment-provider" type="button" data-provider="DC Next"><img src="https://www.google.com/s2/favicons?domain=dc.tj&sz=128" alt="DC Next"><b>DC Next</b><i>›</i></button>
+    <button class="payment-provider" type="button" data-provider="Эсхата онлайн"><img src="https://www.google.com/s2/favicons?domain=eskhata.com&sz=128" alt="Эсхата онлайн"><b>Эсхата онлайн</b><i>›</i></button>
+    <button class="payment-provider" type="button" data-provider="Imonlane"><img src="https://www.google.com/s2/favicons?domain=imon.tj&sz=128" alt="Imonlane"><b>Imonlane</b><i>›</i></button>
+    <button class="payment-provider" type="button" data-provider="Megafon"><img src="https://www.google.com/s2/favicons?domain=megafon.tj&sz=128" alt="MegaFon"><b>Megafon</b><i>›</i></button>
+    <button class="payment-provider" type="button" data-provider="Zet mobile"><img src="https://www.google.com/s2/favicons?domain=zet-mobile.com&sz=128" alt="ZET-MOBILE"><b>Zet mobile</b><i>›</i></button>
+    <button class="payment-provider" type="button" data-provider="Tcell"><img src="https://www.google.com/s2/favicons?domain=tcell.tj&sz=128" alt="Tcell"><b>Tcell</b><i>›</i></button>
+    <button class="payment-provider" type="button" data-provider="Babilon M"><img src="https://www.google.com/s2/favicons?domain=babilon-m.com&sz=128" alt="Babilon-Mobile"><b>Babilon M</b><i>›</i></button>
+  </div>
+</section>
 <main>
 <section class="stories" id="stories" aria-label="Сторис">
 <button class="story story-create" id="storyCreate" type="button" aria-label="Моя история"><span class="story-avatar" id="myStoryAvatar"></span><span class="story-plus">＋</span><span>Моя история</span></button>
@@ -1075,7 +1116,9 @@ $('profileMenuToggle').onclick=()=>{const menu=$('profileQuickMenu');if(!menu)re
 $('openProfileFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');view='profile';render();window.scrollTo({top:0,behavior:'smooth'});});
 const closeQuickMenu=()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');};
 $('openSettingsFromMenu').addEventListener('click',()=>{closeQuickMenu();openSettings();});
-$('openPaymentsFromMenu').addEventListener('click',()=>{closeQuickMenu();view='profile';render();$('profileWallet').click();window.scrollTo({top:0,behavior:'smooth'});});
+$('openPaymentsFromMenu').addEventListener('click',()=>{closeQuickMenu();$('paymentsPage').hidden=false;window.scrollTo({top:0,behavior:'smooth'});});
+$('closePaymentsPage').addEventListener('click',()=>{$('paymentsPage').hidden=true;});
+document.querySelectorAll('.payment-provider').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.payment-provider').forEach(item=>item.classList.remove('selected'));btn.classList.add('selected');}));
 $('openFaqFromMenu').addEventListener('click',()=>{closeQuickMenu();$('faqPage').hidden=false;});
 $('closeFaqPage').addEventListener('click',()=>{$('faqPage').hidden=true;});
 $('openAboutFromMenu').addEventListener('click',()=>{closeQuickMenu();$('aboutAppPage').hidden=false;});
