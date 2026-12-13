@@ -202,6 +202,27 @@ nav b{font-size:26px}
 .all-category-row img{width:64px;height:64px;flex:0 0 64px;border-radius:12px;object-fit:cover;background:#edf3ff}
 .all-category-row span{flex:1}.all-category-row b{font-size:27px;color:var(--blue);font-weight:500}
 
+
+/* Keep hamburger in one predictable place on every full-screen subpage.
+   Back buttons stay on the left; hamburger moves to the right to avoid overlap. */
+body:has(#allCategoriesPage:not([hidden])) #profileMenuToggle,
+body:has(#filterPage:not([hidden])) #profileMenuToggle,
+body:has(#realEstatePage:not([hidden])) #profileMenuToggle,
+body:has(#vehiclePage:not([hidden])) #profileMenuToggle,
+body:has(#partsPage:not([hidden])) #profileMenuToggle,
+body:has(#carMakesPage:not([hidden])) #profileMenuToggle,
+body:has(#motoPage:not([hidden])) #profileMenuToggle,
+body:has(#commercialPage:not([hidden])) #profileMenuToggle,
+body:has(#otherTransportPage:not([hidden])) #profileMenuToggle,
+body:has(#faqPage:not([hidden])) #profileMenuToggle,
+body:has(#aboutAppPage:not([hidden])) #profileMenuToggle,
+body:has(#paymentsPage:not([hidden])) #profileMenuToggle,
+body:has(.account-sections-page:not([hidden])) #profileMenuToggle {
+  position:fixed!important;left:auto!important;right:14px!important;top:12px!important;
+  transform:none!important;z-index:10001!important;
+  background:#fff!important;box-shadow:0 2px 9px #172b4d18!important;
+}
+
 /* Compact hamburger menu for the main published branch */
 .brand-wrap{position:relative!important;padding:0 0 3px 50px!important;min-height:54px!important;justify-content:center!important}.profile-menu-toggle{position:absolute!important;left:0!important;top:50%!important;transform:translateY(-50%)!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;padding:6px!important;margin:0!important;border:0!important;border-radius:8px!important;background:#fff!important;color:#111!important;display:flex!important;align-items:center!important;justify-content:center!important;opacity:1!important;visibility:visible!important;z-index:20!important;cursor:pointer!important}.profile-menu-toggle svg{display:block!important;width:30px!important;height:30px!important;opacity:1!important;visibility:visible!important}.profile-quick-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:40;width:250px;max-width:calc(100vw - 24px);height:80vh;max-height:80vh;overflow:auto;padding:18px;background:#fff;border:1px solid #e0e8f6;border-radius:16px;box-shadow:0 10px 28px #14264b30}
 .profile-menu-user{display:flex;align-items:center;gap:10px;padding:12px;margin:0 0 14px;background:#eaf2ff;border:2px solid #9bbcf0;border-radius:15px;min-height:96px}.profile-menu-arrow-mark{flex:0 0 auto;margin-left:4px;color:#142d50;font-size:30px;line-height:1;font-weight:400}
