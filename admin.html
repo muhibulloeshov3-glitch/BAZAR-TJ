@@ -88,6 +88,12 @@ placeholder="Пароли худро нависед">
 <div id="items"></div>
 </section>
 
+<section class="box" id="deletedQueue" hidden>
+<h2>Удалённые объявления</h2>
+<p>Эълонҳое, ки соҳибонашон пинҳон кардаанд. Танҳо соҳиб метавонад пурра нест кунад ё барқарор намояд.</p>
+<div id="deletedItems"></div>
+</section>
+
 <section class="box">
 <div class="warn">
 Амният: ҳуқуқи админ дар Firestore санҷида мешавад.
@@ -202,7 +208,7 @@ $('logout').onclick=async()=>{
  }
 };
 
-$('refresh').onclick=loadQueue;
+$('refresh').onclick=async()=>{await loadQueue();await loadDeleted();};
 
 async function loadQueue(){
  $('items').textContent='Боргирӣ...';
@@ -241,6 +247,34 @@ async function loadQueue(){
  }
 }
 
+async function loadDeleted(){
+ $('deletedItems').textContent='Боргирӣ...';
+ try{
+  const snap=await db.collection('listings').where('ownerHidden','==',true).get();
+  if(snap.empty){$('deletedItems').innerHTML='<p>Удалённых объявлений нест.</p>';return;}
+  $('deletedItems').innerHTML=snap.docs.map(d=>{
+   const a=d.data();
+   return '<article class="listing"><b>'+safe(a.name)+'</b><p>'+safe(a.price)+' сомонӣ · '+safe(a.category)+' · '+safe(a.city)+'</p><p class="muted">UID: '+safe(a.ownerUid)+'</p><div class="actions"><button class="btn" data-restore="'+safe(d.id)+'">Барқарор кардан</button><button class="btn danger" data-hard-delete="'+safe(d.id)+'">Пурра нест кардан</button></div></article>';
+  }).join('');
+ }catch(e){$('deletedItems').textContent='Хато: '+e.message;}
+}
+$('deletedItems').addEventListener('click',async e=>{
+ const restore=e.target.closest('[data-restore]');
+ const del=e.target.closest('[data-hard-delete]');
+ try{
+  if(restore){
+   await db.collection('listings').doc(restore.dataset.restore).update({
+    ownerHidden:false,
+    ownerDeletedAt:firebase.firestore.FieldValue.delete()
+   });
+   await loadDeleted();
+  }
+  if(del&&confirm('Эълон пурра аз базаи маълумот нест карда шавад? Ин амал баргардонида намешавад.')){
+   await db.collection('listings').doc(del.dataset.hardDelete).delete();
+   await loadDeleted();
+  }
+ }catch(err){alert('Амалиёт иҷро нашуд: '+err.message);}
+});
 $('items').addEventListener('click',async e=>{
  const approve=e.target.closest('[data-approve]');
  const del=e.target.closest('[data-delete]');
@@ -292,6 +326,8 @@ auth.onAuthStateChanged(async user=>{
   $('queue').hidden=false;
 
   await loadQueue();
+  $('deletedQueue').hidden=false;
+  await loadDeleted();
 
  }catch(e){
   $('status').textContent='Хатои санҷиши ҳуқуқ: '+e.message;
