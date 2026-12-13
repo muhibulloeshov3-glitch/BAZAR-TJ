@@ -591,11 +591,30 @@ body:has(#aboutAppPage:not([hidden])) nav{
 #aboutAppPage .about-app-logo{transform:scale(1.18)!important;margin-bottom:34px!important}
 #aboutAppPage .about-app-description{max-width:520px!important;font-size:18px!important;line-height:1.8!important}
 
+
+/* My active listings: image-first responsive square cards. */
+#myActiveAdsPage{position:fixed;inset:0;z-index:120;background:#f5f8ff;overflow-y:auto;padding:0 14px 30px}
+#myActiveAdsPage[hidden]{display:none!important}
+.my-ads-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:13px;margin:0 -14px 16px;padding:12px 15px;background:#fff;border-bottom:1px solid #e1e8f2;font-size:20px}
+.my-ads-head button{width:42px;height:42px;border:0;border-radius:12px;background:#edf4ff;color:#145bd5;font-size:32px;line-height:1}
+.my-ads-count{margin:0 0 14px;color:#60718f;font-size:13px}
+.my-ads-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.my-ad-card{min-width:0;overflow:hidden;background:#fff;border:1px solid #e4ebf6;border-radius:16px;box-shadow:0 3px 12px #17325b0c}
+.my-ad-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#edf2f9}
+.my-ad-card-info{padding:10px}
+.my-ad-card-price{font-size:16px;font-weight:900;color:#0759df;margin-bottom:5px}
+.my-ad-card-name{font-size:13px;font-weight:800;line-height:1.35;min-height:34px;overflow-wrap:anywhere}
+.my-ad-card-meta{display:flex;justify-content:space-between;gap:5px;align-items:center;margin-top:8px;font-size:11px;color:#66758d}
+.my-ad-status{padding:4px 7px;border-radius:20px;background:#fff2d8;color:#946000;font-weight:800}
+.my-ad-status.approved{background:#e1f7e9;color:#168342}
+.my-ad-status.rejected{background:#ffe5e5;color:#c42c2c}
+.my-ads-empty{grid-column:1/-1;text-align:center;padding:54px 20px;background:#fff;border:1px dashed #cbd8ea;border-radius:18px;color:#68778e;line-height:1.6}
+
 </style>
 </head>
 <body>
 <header><div class="top"><div class="brand-wrap"><button id="profileMenuToggle" class="profile-menu-toggle" type="button" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round"/></svg></button><div class="brand"><span aria-hidden="true">🛒</span> bazar <em>tj</em></div><div id="profileQuickMenu" class="profile-quick-menu" hidden><button id="quickMenuHome" class="quick-menu-home" type="button" aria-label="Ба асосӣ"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg><span>Главная</span></button><div class="profile-menu-user" id="openAccountSections" role="button" tabindex="0" aria-label="Открыть разделы"><div class="profile-menu-avatar"><svg class="person-mark" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.5 21c.2-5.1 3.5-8 8.5-8s8.3 2.9 8.5 8z"/></svg></div><div class="profile-menu-user-info"><strong class="profile-menu-user-name" id="quickMenuUserName">Имя пользователя</strong></div></div><div class="profile-quick-title">Меню</div><button id="openProfileFromMenu" type="button"><span><svg class="person-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.8 20c.5-3.7 3.3-5.8 7.2-5.8s6.7 2.1 7.2 5.8"/></svg></span> Мой профиль <b>›</b></button><button id="openSettingsFromMenu" type="button"><span>⚙️</span> Настройка <b>›</b></button><button id="openPaymentsFromMenu" type="button"><span>💳</span> Платёжи <b>›</b></button><button id="openFaqFromMenu" type="button"><span>❔</span> FAQ <b>›</b></button><button id="openAboutFromMenu" type="button"><span>ℹ️</span> О приложении <b>›</b></button><button id="logoutFromMenu" class="menu-logout" type="button"><span>⇥</span> Выйти из аккаунт <b>›</b></button></div></div><div class="search" id="globalSearch"><span>⌕</span><input id="search" type="search" placeholder="Ҷустуҷӯ дар bazar tj..."><button class="filter-btn" id="filterBtn" aria-label="Филтр">☷</button></div><div class="head-actions" hidden><button id="menuBtn"></button><button id="noticeBtn"></button><button id="accountBtn"></button><button id="moreBtn"></button><button id="topPost"></button></div></div></header>
-<div id="accountSectionsPage" class="account-sections-page" hidden><div class="account-sections-head"><button id="closeAccountSections" type="button" aria-label="Назад">‹</button><strong>Мой аккаунт</strong></div><div class="account-sections-card"><div class="account-sections-user"><span class="account-sections-avatar">👤</span><span class="account-sections-user-text"><b id="accountPageUserName">Имя пользователя</b><small>Добро пожаловать!</small></span></div><div class="account-sections-grid"><button class="account-section-tile account-tile-ads" type="button"><span class="account-tile-icon">📣</span><b>Активные объявления</b><strong class="account-tile-count">0</strong><i>›</i></button><button class="account-section-tile account-tile-images" type="button"><span class="account-tile-icon">🖼️</span><b>Изображения</b><strong class="account-tile-count">0</strong><i>›</i></button><button class="account-section-tile account-tile-wallet" type="button"><span class="account-tile-icon">👛</span><b>Кошелёк</b><strong class="account-tile-count">0 сомонӣ</strong><i>›</i></button></div></div></div>
+<div id="accountSectionsPage" class="account-sections-page" hidden><div class="account-sections-head"><button id="closeAccountSections" type="button" aria-label="Назад">‹</button><strong>Мой аккаунт</strong></div><div class="account-sections-card"><div class="account-sections-user"><span class="account-sections-avatar">👤</span><span class="account-sections-user-text"><b id="accountPageUserName">Имя пользователя</b><small>Добро пожаловать!</small></span></div><div class="account-sections-grid"><button class="account-section-tile account-tile-ads" type="button"><span class="account-tile-icon">📣</span><b>Активные объявления</b><strong class="account-tile-count">0</strong><i>›</i></button><button class="account-section-tile account-tile-images" type="button"><span class="account-tile-icon">🖼️</span><b>Изображения</b><strong class="account-tile-count">0</strong><i>›</i></button><button class="account-section-tile account-tile-wallet" type="button"><span class="account-tile-icon">👛</span><b>Кошелёк</b><strong class="account-tile-count">0 сомонӣ</strong><i>›</i></button></div></div></div><section id="myActiveAdsPage" hidden><div class="my-ads-head"><button id="closeMyActiveAds" type="button" aria-label="Назад">‹</button><strong>Активные объявления</strong></div><p class="my-ads-count" id="myAdsCount">0 объявлений</p><div class="my-ads-grid" id="myAdsGrid"></div></section>
 <section id="faqPage" hidden aria-label="FAQ"><div class="faq-head"><button type="button" class="faq-back" id="closeFaqPage" aria-label="Назад">‹</button><strong>FAQ</strong></div><div class="faq-intro"><h2>Часто задаваемые вопросы</h2><p>Ответы на популярные вопросы о работе BAZAR TJ.</p></div><div class="faq-list">
 <details class="faq-item"><summary>1. Что такое BAZAR TJ?</summary><div class="faq-answer">BAZAR TJ — онлайн-площадка объявлений, где пользователи могут находить товары, размещать предложения о продаже и связываться друг с другом.</div></details>
 <details class="faq-item"><summary>2. Как зарегистрироваться на BAZAR TJ?</summary><div class="faq-answer">Откройте раздел профиля и следуйте инструкциям для входа или регистрации. Если потребуется, укажите свой номер телефона и подтвердите его доступным способом.</div></details>
@@ -971,7 +990,22 @@ $('profileMenuToggle').onclick=()=>{const menu=$('profileQuickMenu');if(!menu)re
 const openAccountSections=()=>{if(typeof updateQuickMenuUser==='function')updateQuickMenuUser();$('accountPageUserName').textContent=$('quickMenuUserName')?.textContent||'Имя пользователя';$('accountSectionsPage').hidden=false;$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');};$('openAccountSections').addEventListener('click',openAccountSections);$('openAccountSections').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAccountSections();}});
 $('closeAccountSections').onclick=()=>{$('accountSectionsPage').hidden=true;returnToQuickMenu();};
 document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const menu=$('profileQuickMenu'),toggle=$('profileMenuToggle');if(menu)menu.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false');}});
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+ function openMyActiveAds(){
+  const own=(mine||[]).filter(a=>!a.demo&&user&&a.ownerUid===user.uid).sort((a,b)=>(b.created||0)-(a.created||0));
+  $('myAdsCount').textContent=own.length+' объявлений';
+  $('myAdsGrid').innerHTML=own.length?own.map(a=>{
+   const img=a.imageUrl||(Array.isArray(a.imageUrls)&&a.imageUrls[0])||'https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=600&q=80';
+   const status=a.status==='approved'?'Активно':a.status==='rejected'?'Отклонено':'На проверке';
+   const cls=a.status==='approved'?'approved':a.status==='rejected'?'rejected':'';
+   return '<article class="my-ad-card" data-detail="'+escapeHtml(a.id)+'"><img loading="lazy" src="'+escapeHtml(img)+'" alt="'+escapeHtml(a.name)+'"><div class="my-ad-card-info"><div class="my-ad-card-price">'+(a.priceNegotiable?'Договорная':money(a.price))+'</div><div class="my-ad-card-name">'+escapeHtml(a.name)+'</div><div class="my-ad-card-meta"><span>'+escapeHtml(a.city||'')+'</span><span class="my-ad-status '+cls+'">'+status+'</span></div></div></article>';
+  }).join(''):'<div class="my-ads-empty"><div style="font-size:42px">📣</div><b>У вас пока нет объявлений</b><br>Ваши объявления появятся здесь после отправки.</div>';
+  $('accountSectionsPage').hidden=true;$('myActiveAdsPage').hidden=false;
+ }
+ document.querySelector('.account-tile-ads')?.addEventListener('click',async()=>{if(user){await refreshAds();}openMyActiveAds();});
+ $('closeMyActiveAds').addEventListener('click',()=>{$('myActiveAdsPage').hidden=true;$('accountSectionsPage').hidden=false;});
+
+ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderStoryStrip(){
  const mineStories=activeStories.filter(s=>user&&s.ownerUid===user.uid).sort((a,b)=>b.createdAt.toMillis()-a.createdAt.toMillis());
  const latest=mineStories[0],avatar=$('myStoryAvatar'),create=$('storyCreate');
