@@ -203,6 +203,11 @@ nav b{font-size:26px}
 .all-category-row span{flex:1}.all-category-row b{font-size:27px;color:var(--blue);font-weight:500}
 
 
+/* Hide hamburger on the dedicated My Profile page so it cannot overlap the Back control. */
+body:has(#accountSectionsPage:not([hidden])) #profileMenuToggle{
+  display:none!important;
+}
+
 /* Keep hamburger in one predictable place on every full-screen subpage.
    Back buttons stay on the left; hamburger moves to the right to avoid overlap. */
 body:has(#allCategoriesPage:not([hidden])) #profileMenuToggle,
