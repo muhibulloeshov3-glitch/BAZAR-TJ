@@ -1026,11 +1026,13 @@ document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const
 
  function openMyActiveAds(){
   const own=(mine||[]).filter(a=>!a.demo&&user&&a.ownerUid===user.uid&&!a.ownerHidden).sort((a,b)=>(b.created||0)-(a.created||0));
-  const demos=[
-   {id:'demo-iphone-13',name:'iPhone 13 Pro 256GB',price:4500,city:'Душанбе',status:'approved',views:1250,imageUrl:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=85',demo:true},
-   {id:'demo-toyota-camry',name:'Toyota Camry 2020',price:165000,city:'Душанбе',status:'approved',views:860,imageUrl:'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=700&q=85',demo:true}
+  const demoDefaults=[
+   {id:'demo-iphone-13',name:'iPhone 13 Pro 256GB',price:4500,category:'Телефоны и связь',city:'Душанбе',description:'',status:'approved',views:1250,imageUrl:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=85',demo:true},
+   {id:'demo-toyota-camry',name:'Toyota Camry 2020',price:165000,category:'Транспорт',city:'Душанбе',description:'',status:'approved',views:860,imageUrl:'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=700&q=85',demo:true}
   ];
-  const list=own.length?own:demos;
+  let savedDemoAds=[];try{savedDemoAds=JSON.parse(safeStorage.getItem('bozor_demo_ads')||'[]');}catch{}
+  demoActiveAds=demoDefaults.map(base=>({...base,...(savedDemoAds.find(x=>x.id===base.id)||{})}));
+  const list=own.length?own:demoActiveAds;
   $('myAdsCount').textContent=own.length?own.length+' объявлений':'2 объявления · примеры для проверки';
   $('myAdsGrid').innerHTML=list.map(a=>{
    const img=a.imageUrl||(Array.isArray(a.imageUrls)&&a.imageUrls[0])||'https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=600&q=80';
@@ -1072,7 +1074,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const
      }
     }
    }else{
-    if(manage.dataset.demo==='1'){alert('Намунаи санҷишӣ аст. Барои тағйир додани эълон эълони воқеии худро истифода баред.');}else{openAdEdit(card?.dataset.detail);}
+    openAdEdit(card?.dataset.detail);
    }
    return;
   }
@@ -1334,7 +1336,7 @@ $('personalForm').addEventListener('submit',async e=>{
 
 function resetPhoneAuth(){confirmationResult=null;authStep='phone';$('authTitle').textContent='Воридшавӣ бо телефон';$('phoneField').hidden=false;$('otpField').hidden=true;$('authPhone').required=true;$('authOtp').required=false;$('authOtp').value='';$('changePhone').hidden=true;$('authSubmit').textContent='Ирсоли SMS-код';$('authMessage').textContent='Рақами телефонро бо рамзи кишвар ворид кунед. Барои Тоҷикистон: +992.';if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch(e){}recaptchaVerifier=null;}$('recaptcha-container').innerHTML='';}
 function openAuth(){resetPhoneAuth();showDialog('authDialog');}
-let adStep=0,adPhotoFiles=[],adEditListingId=null,adEditExistingImages=[];
+let adStep=0,adPhotoFiles=[],adEditListingId=null,adEditExistingImages=[],adEditIsDemo=false,demoActiveAds=[];
 const adStepCount=8;
 function adValue(id){return $(id).value.trim();}
 function adPriceText(){return $('adNegotiable').checked||!adValue('adPrice')?'Нарх мувофиқа мешавад':Number(adValue('adPrice')).toLocaleString('tg-TJ')+' сомонӣ';}
@@ -1376,15 +1378,15 @@ function adRenderPhotoPreview(){
  adPhotoFiles.forEach(file=>{const img=document.createElement('img');img.alt='Пешнамоиши сурат';img.src=URL.createObjectURL(file);host.appendChild(img);});
 }
 function adResetWizard(){
- $('adForm').reset();adStep=0;adPhotoFiles=[];adEditExistingImages=[];adEditListingId=null;$('adDialog').classList.remove('edit-mode');$('adWizardTitle').textContent='BOZOR TJ · Эълони нав';$('adPublish').textContent='Бале, фиристодан';$('adPhotoPreview').innerHTML='';$('adConsent').checked=false;$('adPublish').disabled=false;adShowStep(0);
+ $('adForm').reset();adStep=0;adPhotoFiles=[];adEditExistingImages=[];adEditListingId=null;adEditIsDemo=false;$('adDialog').classList.remove('edit-mode');$('adWizardTitle').textContent='BOZOR TJ · Эълони нав';$('adPublish').textContent='Бале, фиристодан';$('adPhotoPreview').innerHTML='';$('adConsent').checked=false;$('adPublish').disabled=false;adShowStep(0);
 }
 function openAd(){user=auth.currentUser||user;if(!user){postAfterLogin=true;openAuth();$('authMessage').textContent='Барои гузоштани эълон аввал бо рақами телефон ворид шавед.';return;}postAfterLogin=false;adResetWizard();showDialog('adDialog');}
 function openAdEdit(listingId){
  user=auth.currentUser||user;
  if(!user){openAuth();return;}
- const ad=(mine||[]).find(x=>x.id===listingId);
- if(!ad||ad.ownerUid!==user.uid){alert('Эълон ёфт нашуд ё дастрасӣ иҷозат нест.');return;}
- adResetWizard();adEditListingId=listingId;$('adDialog').classList.add('edit-mode');$('adWizardTitle').textContent='BOZOR TJ · Изменить объявление';$('adPublish').textContent='Сохранить изменения';
+ const ad=(mine||[]).find(x=>x.id===listingId)||demoActiveAds.find(x=>x.id===listingId);
+ if(!ad||(!ad.demo&&ad.ownerUid!==user.uid)){alert('Эълон ёфт нашуд ё дастрасӣ иҷозат нест.');return;}
+ adResetWizard();adEditListingId=listingId;adEditIsDemo=!!ad.demo;$('adDialog').classList.add('edit-mode');$('adWizardTitle').textContent='BOZOR TJ · Изменить объявление';$('adPublish').textContent='Сохранить изменения';
  $('adName').value=ad.name||'';$('adPrice').value=ad.priceNegotiable?'':String(ad.price??'');$('adNegotiable').checked=!!ad.priceNegotiable;$('adPrice').disabled=!!ad.priceNegotiable;$('adCategory').value=ad.category||'';$('adCity').value=ad.city||'';$('adDescription').value=ad.description||'';$('adPhone').value=auth.currentUser?.phoneNumber||ad.phone||'';
  adEditExistingImages=Array.isArray(ad.imageUrls)&&ad.imageUrls.length?ad.imageUrls.slice(0,5):(ad.imageUrl?[ad.imageUrl]:[]);
  adRenderPhotoPreview();adShowStep(0);showDialog('adDialog');
@@ -1425,8 +1427,13 @@ $('adForm').addEventListener('submit',async e=>{
    const ref=storage.ref('listings/'+user.uid+'/'+Date.now()+'_'+i+'_'+safeName);
    const snap=await ref.put(file);imageUrls.push(await snap.ref.getDownloadURL());
   }
-  const ad={name:adValue('adName'),price:$('adNegotiable').checked?0:Number(adValue('adPrice'))||0,priceNegotiable:$('adNegotiable').checked,category:adValue('adCategory'),city:adValue('adCity'),description:adValue('adDescription'),imageUrls,imageUrl:imageUrls[0]||'',ownerUid:user.uid,status:'pending'};
-  if(adEditListingId){
+  const previousDemo=adEditIsDemo?demoActiveAds.find(x=>x.id===adEditListingId):null;
+  const ad={...(previousDemo||{}),name:adValue('adName'),price:$('adNegotiable').checked?0:Number(adValue('adPrice'))||0,priceNegotiable:$('adNegotiable').checked,category:adValue('adCategory'),city:adValue('adCity'),description:adValue('adDescription'),imageUrls,imageUrl:imageUrls[0]||'',ownerUid:previousDemo?.ownerUid||user.uid,status:adEditIsDemo?(previousDemo?.status||'approved'):'pending'};
+  if(adEditIsDemo){
+   demoActiveAds=demoActiveAds.map(x=>x.id===adEditListingId?{...ad,...x,id:adEditListingId,demo:true}:x);
+   safeStorage.setItem('bozor_demo_ads',JSON.stringify(demoActiveAds));
+   closeDialog('adDialog');adResetWizard();openMyActiveAds();alert('Тағйироти намунавӣ дар ҳамин браузер нигоҳ дошта шуд.');
+  }else if(adEditListingId){
    await db.collection('listings').doc(adEditListingId).update(ad);
    closeDialog('adDialog');adResetWizard();await refreshAds();openMyActiveAds();alert('Тағйирот сабт шуд. Эълон барои санҷиши мудир фиристода шуд.');
   }else{
