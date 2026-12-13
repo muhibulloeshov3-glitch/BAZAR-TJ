@@ -959,7 +959,7 @@ uiLanguageObserver.observe(document.body,{childList:true,subtree:true});
 
 function openSettings(){
  $('appLanguage').value=localStorage.getItem('bozor_language')||'ru';
- $('appTheme').value=localStorage.getItem('bozor_theme')||'dark';
+ $('appTheme').value=localStorage.getItem('bozor_theme')||'light';
  $('appCurrency').value=localStorage.getItem('bozor_currency')||'TJS';
  const accountName=$('settingsAccountName');if(accountName)accountName.textContent=currentProfile?.displayName||'';
  const accountPhone=$('settingsAccountPhone');if(accountPhone)accountPhone.textContent=auth.currentUser?.phoneNumber||'Ворид нашудаед';
@@ -979,7 +979,7 @@ function openPersonal(field='name'){
 function applyTheme(theme){
  document.documentElement.dataset.theme=['dark','green'].includes(theme)?theme:'light';
 }
-applyTheme(localStorage.getItem('bozor_theme')||'dark');
+applyTheme(localStorage.getItem('bozor_theme')||'light');
 $('saveSettings').onclick=()=>{
  const lang=$('appLanguage').value, theme=$('appTheme').value, currency=$('appCurrency').value;
  localStorage.setItem('bozor_language',lang);
