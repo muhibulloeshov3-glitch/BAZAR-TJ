@@ -509,6 +509,26 @@ body.profile-view-active .profile-screen-back{
   box-shadow:0 2px 8px #172b4d18!important;cursor:pointer!important;
 }
 
+
+/* Back button sits above the Profile heading, not between heading and cards. */
+body.profile-view-active #listTitle.profile-title-with-back{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:8px!important;margin:0 0 12px!important;
+}
+body.profile-view-active .profile-title-back{
+  display:flex!important;position:static!important;top:auto!important;left:auto!important;
+  right:auto!important;z-index:2!important;width:42px!important;height:42px!important;
+  min-width:42px!important;margin:0!important;padding:0!important;
+  align-items:center!important;justify-content:center!important;
+  background:#fff!important;color:#111!important;border:1px solid #dce5f2!important;
+  border-radius:10px!important;font-size:32px!important;line-height:1!important;
+  box-shadow:0 2px 8px #172b4d18!important;cursor:pointer!important;
+}
+body.profile-view-active #listTitle.profile-title-with-back span{
+  display:block!important;font-size:24px!important;font-weight:800!important;
+  line-height:1.25!important;color:var(--ink)!important;
+}
+
 </style>
 </head>
 <body>
@@ -971,10 +991,10 @@ function render(){
   return;
  }
  if(view==='profile'){
-  $('listTitle').textContent='Профиль';
+  $('listTitle').innerHTML='<button type="button" class="profile-screen-back profile-title-back" id="profileScreenBack" aria-label="Назад">‹</button><span>Профиль</span>'; $('listTitle').classList.add('profile-title-with-back');
   const displayName=currentProfile?.displayName||'Войдите в аккаунт';
   $('cards').innerHTML='<section class="profile-screen">'+
-   '<div class="profile-screen-head"><button type="button" class="profile-screen-back" id="profileScreenBack" aria-label="Назад">‹</button></div>'+
+   ''+
    '<section class="profile-info-list">'+
     '<div class="profile-info-card"><div class="profile-info-copy"><span>Имя пользователя</span><b>'+escapeHtml(currentProfile?.displayName||'Не указано')+'</b></div><button class="profile-info-edit" data-profile-edit="name" aria-label="Изменить имя">✎</button></div>'+
     '<div class="profile-info-card"><div class="profile-info-copy"><span>Email</span><b>'+escapeHtml(currentProfile?.email||auth.currentUser?.email||'Не указан')+'</b></div><button class="profile-info-edit" data-profile-edit="email" aria-label="Изменить email">✎</button></div>'+
