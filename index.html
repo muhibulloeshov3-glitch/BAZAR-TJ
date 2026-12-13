@@ -557,6 +557,40 @@ body.profile-view-active #listTitle.profile-title-with-back{
 }
 body.profile-view-active #listTitle.profile-title-with-back .profile-title-back{display:none!important}
 
+
+/* FAQ and About are true full-screen pages; hide bottom navigation while open. */
+#faqPage,#aboutAppPage{
+  position:fixed!important;inset:0!important;
+  width:100%!important;height:100dvh!important;
+  max-height:100dvh!important;
+  padding-top:env(safe-area-inset-top)!important;
+  padding-bottom:max(22px,env(safe-area-inset-bottom))!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  z-index:4!important;
+}
+body:has(#faqPage:not([hidden])) nav,
+body:has(#aboutAppPage:not([hidden])) nav{
+  display:none!important;
+}
+#faqPage .faq-head,#aboutAppPage .about-app-head{
+  position:sticky!important;top:0!important;z-index:3!important;
+  min-height:64px!important;height:64px!important;
+  padding:0 2px!important;background:#fff!important;
+}
+#faqPage .faq-intro{padding:26px 6px 18px!important}
+#faqPage .faq-intro h2{font-size:25px!important;line-height:1.3!important}
+#faqPage .faq-intro p{font-size:16px!important;line-height:1.65!important}
+#faqPage .faq-list{gap:13px!important;padding:8px 0 34px!important}
+#faqPage .faq-item{border-radius:16px!important}
+#faqPage .faq-item summary{padding:19px 48px 19px 17px!important;font-size:16px!important;line-height:1.5!important}
+#faqPage .faq-answer{padding:15px 17px 18px!important;font-size:15px!important;line-height:1.75!important}
+#aboutAppPage .about-app-content{
+  min-height:calc(100dvh - 64px - env(safe-area-inset-top))!important;
+  padding:34px 18px 48px!important;
+}
+#aboutAppPage .about-app-logo{transform:scale(1.18)!important;margin-bottom:34px!important}
+#aboutAppPage .about-app-description{max-width:520px!important;font-size:18px!important;line-height:1.8!important}
+
 </style>
 </head>
 <body>
