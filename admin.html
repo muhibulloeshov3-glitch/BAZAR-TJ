@@ -125,7 +125,7 @@ a{color:#087f5b}
  <div class="warn">
   Амният: ҳуқуқи админ дар Firestore санҷида мешавад.
   Танҳо аккаунте, ки UID-и он дар admins сабт шудааст
-  ва role-и он admin мебошад, метавонад эълонҳоро идора кунад.
+  ва role-и он owner ё admin мебошад, метавонад эълонҳоро идора кунад.
  </div>
 </section>
 
@@ -253,7 +253,7 @@ async function checkAdmin(user){
  try{
   const doc=await db.collection('admins').doc(user.uid).get();
 
-  if(!doc.exists || doc.data().role!=='admin'){
+  if(!doc.exists || !['owner','admin'].includes(doc.data().role)){
    setStatus('Дастрасӣ рад шуд. Ҳисоби шумо админ нест.');
    await auth.signOut();
    return false;
