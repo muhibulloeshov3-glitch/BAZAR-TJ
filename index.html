@@ -969,7 +969,7 @@ $('quickMenuHome').addEventListener('click',()=>{
 });
 $('profileMenuToggle').onclick=()=>{const menu=$('profileQuickMenu');if(!menu)return;const opening=menu.hidden;if(opening&&typeof updateQuickMenuUser==='function')updateQuickMenuUser();menu.hidden=!opening;$('profileMenuToggle').setAttribute('aria-expanded',String(opening));};
 const openAccountSections=()=>{if(typeof updateQuickMenuUser==='function')updateQuickMenuUser();$('accountPageUserName').textContent=$('quickMenuUserName')?.textContent||'Имя пользователя';$('accountSectionsPage').hidden=false;$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');};$('openAccountSections').addEventListener('click',openAccountSections);$('openAccountSections').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAccountSections();}});
-$('closeAccountSections').onclick=()=>{$('accountSectionsPage').hidden=true;};
+$('closeAccountSections').onclick=()=>{$('accountSectionsPage').hidden=true;returnToQuickMenu();};
 document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const menu=$('profileQuickMenu'),toggle=$('profileMenuToggle');if(menu)menu.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false');}});
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderStoryStrip(){
@@ -1064,7 +1064,7 @@ function render(){
     '<div class="profile-info-card"><div class="profile-info-copy"><span>Номер телефона</span><b>'+escapeHtml(auth.currentUser?.phoneNumber||user?.phoneNumber||'Не указан')+'</b></div><button class="profile-info-edit" data-profile-edit="phone" aria-label="Изменить номер телефона">✎</button></div>'+
    '</section></section>';
   document.querySelectorAll('[data-profile-edit]').forEach(btn=>btn.addEventListener('click',()=>openPersonal(btn.dataset.profileEdit)));
-  $('profileScreenBack').addEventListener('click',()=>{view='all';render();window.scrollTo({top:0,behavior:'smooth'});});
+  $('profileScreenBack').addEventListener('click',()=>{view='all';render();window.scrollTo({top:0,behavior:'smooth'});returnToQuickMenu();});
    const profileBack=$('profileScreenBack');profileBack.classList.add('profile-header-back');document.querySelector('.brand-wrap').insertBefore(profileBack,document.querySelector('.brand-wrap').firstChild);
   return;
  }
@@ -1184,7 +1184,7 @@ $('saveSettings').onclick=()=>{
  closeDialog('settingsDialog');
  alert('Настройки сохранены.');
 };
-$('closeSettings').onclick=()=>closeDialog('settingsDialog');
+$('closeSettings').onclick=()=>{closeDialog('settingsDialog');returnToQuickMenu();};
 const requestAccountDelete=$('requestAccountDelete');if(requestAccountDelete)requestAccountDelete.onclick=()=>alert('Дархости нест кардани аккаунт ҳоло ба сервер пайваст нест. Барои пешгирии нестшавии тасодуфӣ, ин амал то омода шудани қисми серверӣ фаъол карда намешавад.');
 $('closePersonal').onclick=()=>closeDialog('personalDialog');
 $('personalForm').addEventListener('submit',async e=>{
@@ -1322,9 +1322,10 @@ function updateQuickMenuUser(){ const nameEl=$('quickMenuUserName'),phoneEl=$('q
 $('profileMenuToggle').onclick=()=>{const menu=$('profileQuickMenu');if(!menu)return;const opening=menu.hidden;if(opening&&typeof updateQuickMenuUser==='function')updateQuickMenuUser();menu.hidden=!opening;$('profileMenuToggle').setAttribute('aria-expanded',String(opening));};
 $('openProfileFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');view='profile';render();window.scrollTo({top:0,behavior:'smooth'});});
 const closeQuickMenu=()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');};
+ function returnToQuickMenu(){if(typeof updateQuickMenuUser==='function')updateQuickMenuUser();$('profileQuickMenu').hidden=false;$('profileMenuToggle').setAttribute('aria-expanded','true');}
 $('openSettingsFromMenu').addEventListener('click',()=>{closeQuickMenu();openSettings();});
 $('openPaymentsFromMenu').addEventListener('click',()=>{closeQuickMenu();$('paymentsPage').hidden=false;window.scrollTo({top:0,behavior:'smooth'});});
-$('closePaymentsPage').addEventListener('click',()=>{$('paymentsPage').hidden=true;});
+$('closePaymentsPage').addEventListener('click',()=>{$('paymentsPage').hidden=true;returnToQuickMenu();});
 const paymentApps={
 'Alif':{pkg:'tj.alif.mobi',url:'https://play.google.com/store/apps/details?id=tj.alif.mobi'},
 'DC Next':{pkg:'tj.dc.next1',url:'https://play.google.com/store/apps/details?id=tj.dc.next1'},
@@ -1346,11 +1347,11 @@ document.querySelectorAll('.payment-provider').forEach(btn=>btn.addEventListener
  window.location.href='intent://launch/#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+app.pkg+';S.browser_fallback_url='+fallback+';end';
 }));
 $('openFaqFromMenu').addEventListener('click',()=>{closeQuickMenu();$('faqPage').hidden=false;});
-$('closeFaqPage').addEventListener('click',()=>{$('faqPage').hidden=true;});
+$('closeFaqPage').addEventListener('click',()=>{$('faqPage').hidden=true;returnToQuickMenu();});
 $('openAboutFromMenu').addEventListener('click',()=>{closeQuickMenu();$('aboutAppPage').hidden=false;});
-$('closeAboutApp').addEventListener('click',()=>{$('aboutAppPage').hidden=true;});
+$('closeAboutApp').addEventListener('click',()=>{$('aboutAppPage').hidden=true;returnToQuickMenu();});
 $('logoutFromMenu').addEventListener('click',()=>{closeQuickMenu();showDialog('logoutConfirmDialog');});
-$('cancelLogout').addEventListener('click',()=>closeDialog('logoutConfirmDialog'));
+$('cancelLogout').addEventListener('click',()=>{closeDialog('logoutConfirmDialog');returnToQuickMenu();});
 $('acceptLogout').addEventListener('click',async()=>{closeDialog('logoutConfirmDialog');try{await auth.signOut();}catch(e){alert('Не удалось выйти из аккаунта. Попробуйте ещё раз.');}});
 
 document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');}});
