@@ -529,6 +529,34 @@ body.profile-view-active #listTitle.profile-title-with-back span{
   line-height:1.25!important;color:var(--ink)!important;
 }
 
+
+/* Profile header: Back, logo and black hamburger share one horizontal row. */
+body.profile-view-active .brand-wrap{
+  position:relative!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;min-height:60px!important;
+  padding:0 54px!important;
+}
+body.profile-view-active .brand{
+  margin:0 auto!important;position:relative!important;
+}
+body.profile-view-active #profileMenuToggle{
+  position:absolute!important;top:50%!important;right:0!important;left:auto!important;
+  bottom:auto!important;transform:translateY(-50%)!important;z-index:10050!important;
+}
+body.profile-view-active .profile-header-back{
+  display:flex!important;position:absolute!important;top:50%!important;left:0!important;
+  right:auto!important;transform:translateY(-50%)!important;z-index:10060!important;
+  width:42px!important;height:42px!important;min-width:42px!important;
+  margin:0!important;padding:0!important;align-items:center!important;
+  justify-content:center!important;background:#fff!important;color:#111!important;
+  border:1px solid #dce5f2!important;border-radius:10px!important;
+  font-size:32px!important;line-height:1!important;box-shadow:0 2px 8px #172b4d18!important;
+}
+body.profile-view-active #listTitle.profile-title-with-back{
+  display:block!important;margin:10px 0 12px!important;
+}
+body.profile-view-active #listTitle.profile-title-with-back .profile-title-back{display:none!important}
+
 </style>
 </head>
 <body>
@@ -980,6 +1008,7 @@ $('storyUploadForm').addEventListener('submit',async e=>{
 
 function render(){
  document.body.classList.toggle('profile-view-active',view==='profile');
+ if(view!=='profile'){const oldBack=document.querySelector('.profile-header-back');if(oldBack)oldBack.remove();}
  const home=view==='all';
  $('stories').hidden=!home;$('categoriesHeading').hidden=!home;$('categories').hidden=!home;$('recentHeader').hidden=!home;$('globalSearch').hidden=!home;
  $('listTitle').style.display=home?'none':'block';
@@ -1002,6 +1031,7 @@ function render(){
    '</section></section>';
   document.querySelectorAll('[data-profile-edit]').forEach(btn=>btn.addEventListener('click',()=>openPersonal(btn.dataset.profileEdit)));
   $('profileScreenBack').addEventListener('click',()=>{view='all';render();window.scrollTo({top:0,behavior:'smooth'});});
+   const profileBack=$('profileScreenBack');profileBack.classList.add('profile-header-back');document.querySelector('.brand-wrap').insertBefore(profileBack,document.querySelector('.brand-wrap').firstChild);
   return;
  }
  let list=source.filter(a=>(q||category==='Все'||normalizeCategory(a.category)===normalizeCategory(category))&&(!filterMin||Number(a.price||0)>=Number(filterMin))&&(!filterMax||Number(a.price||0)<=Number(filterMax))&&(!filterRegion||String(a.city||'').toLowerCase().includes(filterRegion.toLowerCase()))&&(view!=='favorites'||favorites.includes(a.id))&&(view!=='mine'||(!a.demo&&user&&a.ownerUid===user.uid))&&(a.name+' '+a.city+' '+normalizeCategory(a.category)+' '+(a.description||'')).toLowerCase().includes(q));
