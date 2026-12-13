@@ -729,7 +729,7 @@ function render(){
  const home=view==='all';
  $('stories').hidden=!home;$('categoriesHeading').hidden=!home;$('categories').hidden=!home;$('recentHeader').hidden=!home;$('globalSearch').hidden=!home;
  $('listTitle').style.display=home?'none':'block';
- $('listToolbar').style.display=view==='profile'||view==='chat'?'none':'flex';
+ const listToolbar=$('listToolbar');if(listToolbar)listToolbar.style.display=view==='profile'||view==='chat'?'none':'flex';
  let q=$('search').value.trim().toLowerCase(), source=[...ads,...mine.filter(a=>!ads.some(x=>x.id===a.id)),...seed];
  if(view==='chat'){
   $('listTitle').textContent='Чат';
@@ -841,8 +841,8 @@ function openSettings(){
  $('appLanguage').value=localStorage.getItem('bozor_language')||'ru';
  $('appTheme').value=localStorage.getItem('bozor_theme')||'dark';
  $('appCurrency').value=localStorage.getItem('bozor_currency')||'TJS';
- $('settingsAccountName').textContent=currentProfile?.displayName||'';
- $('settingsAccountPhone').textContent=auth.currentUser?.phoneNumber||'Ворид нашудаед';
+ const accountName=$('settingsAccountName');if(accountName)accountName.textContent=currentProfile?.displayName||'';
+ const accountPhone=$('settingsAccountPhone');if(accountPhone)accountPhone.textContent=auth.currentUser?.phoneNumber||'Ворид нашудаед';
  showDialog('settingsDialog');
 }
 function openPersonal(){
@@ -868,7 +868,7 @@ $('saveSettings').onclick=()=>{
  alert('Настройки сохранены.');
 };
 $('closeSettings').onclick=()=>closeDialog('settingsDialog');
-$('requestAccountDelete').onclick=()=>alert('Дархости нест кардани аккаунт ҳоло ба сервер пайваст нест. Барои пешгирии нестшавии тасодуфӣ, ин амал то омода шудани қисми серверӣ фаъол карда намешавад.');
+const requestAccountDelete=$('requestAccountDelete');if(requestAccountDelete)requestAccountDelete.onclick=()=>alert('Дархости нест кардани аккаунт ҳоло ба сервер пайваст нест. Барои пешгирии нестшавии тасодуфӣ, ин амал то омода шудани қисми серверӣ фаъол карда намешавад.');
 $('closePersonal').onclick=()=>closeDialog('personalDialog');
 $('personalForm').addEventListener('submit',async e=>{
  e.preventDefault();
