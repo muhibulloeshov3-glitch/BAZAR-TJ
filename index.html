@@ -581,7 +581,7 @@ nav b{font-size:26px}
  <div class="settings-shell">
   <div class="settings-head"><button class="settings-back" id="closeSettings" type="button" aria-label="Бозгашт">‹</button><div><h2>Настройка</h2><p>Танзимоти барномаи BOZOR TJ</p></div></div>
   <section class="settings-group">
-   <div class="settings-row"><div class="settings-symbol"><svg class="person-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.8 20c.5-3.7 3.3-5.8 7.2-5.8s6.7 2.1 7.2 5.8"/></svg></div><div class="settings-copy"><b id="settingsAccountName">Меҳмон</b><small>Рақами аккаунт:</small><b id="settingsAccountPhone">Ворид нашудаед</b></div><span style="font-size:24px">›</span></div>
+   <div class="settings-row"><div class="settings-symbol"><svg class="person-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.8 20c.5-3.7 3.3-5.8 7.2-5.8s6.7 2.1 7.2 5.8"/></svg></div><div class="settings-copy"><b id="settingsAccountName"></b><small>Рақами аккаунт:</small><b id="settingsAccountPhone">Ворид нашудаед</b></div><span style="font-size:24px">›</span></div>
   </section>
   <section class="settings-group"><div class="settings-row"><div class="settings-symbol">◎</div><div class="settings-copy"><b>Забон</b><small>Забони барномаро интихоб кунед</small></div></div>
    <div class="settings-row" style="margin-top:14px"><select id="appLanguage" aria-label="Забон" style="max-width:none;flex:1"><option value="tg">🇹🇯 Тоҷикӣ</option><option value="ru">🇷🇺 Русӣ</option><option value="en">🇬🇧 English</option></select></div>
@@ -854,7 +854,7 @@ function openSettings(){
  $('appLanguage').value=localStorage.getItem('bozor_language')||'ru';
  $('appTheme').value=localStorage.getItem('bozor_theme')||'dark';
  $('appCurrency').value=localStorage.getItem('bozor_currency')||'TJS';
- $('settingsAccountName').textContent=currentProfile?.displayName||'Меҳмон';
+ $('settingsAccountName').textContent=currentProfile?.displayName||'';
  $('settingsAccountPhone').textContent=auth.currentUser?.phoneNumber||'Ворид нашудаед';
  showDialog('settingsDialog');
 }
