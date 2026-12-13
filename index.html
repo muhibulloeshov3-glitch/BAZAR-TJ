@@ -203,9 +203,13 @@ nav b{font-size:26px}
 .all-category-row span{flex:1}.all-category-row b{font-size:27px;color:var(--blue);font-weight:500}
 
 
-/* Hide hamburger on the dedicated My Profile page so it cannot overlap the Back control. */
+/* On My Profile keep the hamburger visible at the upper-right, away from Back. */
 body:has(#accountSectionsPage:not([hidden])) #profileMenuToggle{
-  display:none!important;
+  display:flex!important;position:fixed!important;left:auto!important;right:16px!important;
+  top:12px!important;bottom:auto!important;transform:none!important;z-index:10005!important;
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+  padding:6px!important;margin:0!important;border:0!important;border-radius:10px!important;
+  background:#fff!important;color:#0870ef!important;box-shadow:0 2px 9px #172b4d18!important;
 }
 
 /* Keep hamburger in one predictable place on every full-screen subpage.
