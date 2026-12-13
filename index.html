@@ -1005,7 +1005,8 @@ const LEGACY_CATEGORY_MAP={'Амвол':'Недвижимость','Хона':'�
 function normalizeCategory(value){const v=String(value||'').trim();return LEGACY_CATEGORY_MAP[v]||v;}
 let filterMin='',filterMax='',filterRegion='';
 let profileAfterLogin=false;
-let ads=[],mine=[],currentProfile=null,favorites=(()=>{try{return JSON.parse(localStorage.getItem('bozor_favorites'))||[]}catch{return[]}})(),view='all',category='Все',user=null,registerMode=false,postAfterLogin=false;
+const safeStorage={getItem(key){try{return window.localStorage.getItem(key);}catch(error){console.warn('Local storage unavailable:',error);return null;}},setItem(key,value){try{window.localStorage.setItem(key,value);return true;}catch(error){console.warn('Local storage unavailable:',error);return false;}}};
+let ads=[],mine=[],currentProfile=null,favorites=(()=>{try{return JSON.parse(safeStorage.getItem('bozor_favorites'))||[]}catch{return[]}})(),view='all',category='Все',user=null,registerMode=false,postAfterLogin=false;
 let activeStories=[];
 const $=id=>document.getElementById(id), money=n=>Number(n)>0?Number(n).toLocaleString('tg-TJ')+' сомонӣ':'Нарх мувофиқа мешавад';
 // Bind the hamburger menu immediately so later page initialization cannot leave it inactive.
@@ -1257,14 +1258,14 @@ function applyLanguage(lang){
  const titleMap={tg:'BOZOR TJ — Бозори Тоҷикистон',ru:'BOZOR TJ — Рынок Таджикистана',en:'BOZOR TJ — Tajikistan Marketplace'};
  document.title=titleMap[lang];
 }
-localStorage.setItem('bozor_language','ru');
+safeStorage.setItem('bozor_language','ru');
 applyLanguage('ru');
 const uiLanguageObserver=new MutationObserver(()=>applyLanguage('ru'));
 uiLanguageObserver.observe(document.body,{childList:true,subtree:true});
 
 
  function applyPaymentCurrency(){
-  const currency=localStorage.getItem('bozor_currency')||'TJS';
+  const currency=safeStorage.getItem('bozor_currency')||'TJS';
   const labels={TJS:'сомонӣ',USD:'доллар США',RUB:'рублей'};
   const names={TJS:'сомони',USD:'долларах США',RUB:'рублях'};
   const label=$('paymentCurrencyLabel');
@@ -1274,9 +1275,9 @@ uiLanguageObserver.observe(document.body,{childList:true,subtree:true});
  }
 
  function openSettings(){
- $('appLanguage').value=localStorage.getItem('bozor_language')||'ru';
- $('appTheme').value=['light','dark'].includes(localStorage.getItem('bozor_theme'))?localStorage.getItem('bozor_theme'):'light';
- $('appCurrency').value=localStorage.getItem('bozor_currency')||'TJS';
+ $('appLanguage').value=safeStorage.getItem('bozor_language')||'ru';
+ $('appTheme').value=['light','dark'].includes(safeStorage.getItem('bozor_theme'))?safeStorage.getItem('bozor_theme'):'light';
+ $('appCurrency').value=safeStorage.getItem('bozor_currency')||'TJS';
  const accountName=$('settingsAccountName');if(accountName)accountName.textContent=currentProfile?.displayName||'';
  const accountPhone=$('settingsAccountPhone');if(accountPhone)accountPhone.textContent=auth.currentUser?.phoneNumber||'Ворид нашудаед';
  showDialog('settingsDialog');
@@ -1295,12 +1296,12 @@ function openPersonal(field='name'){
 function applyTheme(theme){
  document.documentElement.dataset.theme=theme==='dark'?'dark':'light';
 }
-applyTheme(localStorage.getItem('bozor_theme')||'light');
+applyTheme(safeStorage.getItem('bozor_theme')||'light');
 $('saveSettings').onclick=()=>{
  const lang=$('appLanguage').value, theme=$('appTheme').value, currency=$('appCurrency').value;
- localStorage.setItem('bozor_language',lang);
- localStorage.setItem('bozor_theme',theme);
- localStorage.setItem('bozor_currency',currency);
+ safeStorage.setItem('bozor_language',lang);
+ safeStorage.setItem('bozor_theme',theme);
+ safeStorage.setItem('bozor_currency',currency);
  document.documentElement.lang=lang;
  applyLanguage(lang);
  applyTheme(theme);
@@ -1437,8 +1438,8 @@ $('adForm').addEventListener('submit',async e=>{
   $('adWizardError').hidden=false;btn.disabled=false;btn.textContent=adEditListingId?'Сохранить изменения':'Бале, фиристодан';
  }
 });
-$('search').addEventListener('input',()=>{$('filterSearch').value=$('search').value;render();});$('filterSearch').addEventListener('input',()=>{$('search').value=$('filterSearch').value;render();});$('menuBtn').onclick=()=>{$('categories').scrollIntoView({behavior:'smooth',block:'start'});};$('accountBtn').onclick=()=>{view='favorites';category='Все';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='favorites'));render();};$('noticeBtn').onclick=()=>alert('Огоҳиномаҳои нав ҳоло нестанд.');$('moreBtn').onclick=()=>{$('recentHeader').scrollIntoView({behavior:'smooth',block:'center'});};function openFilterPage(){
- $('filterMin').value=filterMin;$('filterMax').value=filterMax;$('filterRegion').value=filterRegion;$('filterSearch').value=$('search').value;const cur=localStorage.getItem('bozor_currency')||'TJS';$('filterCurrency').textContent=({TJS:'Сомонӣ (TJS)',USD:'Доллар (USD)',RUB:'Рубл (RUB)'})[cur]||'Сомонӣ (TJS)';
+$('search').addEventListener('input',()=>{$('filterSearch').value=$('search').value;render();});$('filterSearch').addEventListener('input',()=>{$('search').value=$('filterSearch').value;render();});$('menuBtn').onclick=()=>{$('categories').scrollIntoView({behavior:'smooth',block:'start'});};$('noticeBtn').onclick=()=>alert('Огоҳиномаҳои нав ҳоло нестанд.');$('moreBtn').onclick=()=>{$('recentHeader').scrollIntoView({behavior:'smooth',block:'center'});};function openFilterPage(){
+ $('filterMin').value=filterMin;$('filterMax').value=filterMax;$('filterRegion').value=filterRegion;$('filterSearch').value=$('search').value;const cur=safeStorage.getItem('bozor_currency')||'TJS';$('filterCurrency').textContent=({TJS:'Сомонӣ (TJS)',USD:'Доллар (USD)',RUB:'Рубл (RUB)'})[cur]||'Сомонӣ (TJS)';
  $('filterPage').hidden=false;document.body.style.overflow='hidden';window.scrollTo(0,0);
 }
 function closeFilterPage(){$('filterPage').hidden=true;document.body.style.overflow='';}
@@ -1515,7 +1516,7 @@ $('cancelLogout').addEventListener('click',()=>{closeDialog('logoutConfirmDialog
 $('acceptLogout').addEventListener('click',async()=>{closeDialog('logoutConfirmDialog');try{await auth.signOut();}catch(e){alert('Не удалось выйти из аккаунта. Попробуйте ещё раз.');}});
 
 document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');}});
-$('cards').addEventListener('click',e=>{let f=e.target.closest('[data-fav]');if(f){let id=f.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];localStorage.setItem('bozor_favorites',JSON.stringify(favorites));render();return;}let d=e.target.closest('[data-detail]');if(d){let a=[...ads,...mine,...seed].find(x=>x.id===d.dataset.detail);if(!a)return;$('detailBody').innerHTML='<h2>'+escapeHtml(a.name)+'</h2><p><b>'+money(a.price)+'</b></p><p>📍 '+escapeHtml(a.city)+' · '+escapeHtml(normalizeCategory(a.category))+'</p><p>'+escapeHtml(a.description||'Маълумоти иловагӣ нест')+'</p>'+(a.phone?'<p>☎️ <a href="tel:'+escapeHtml(a.phone)+'">'+escapeHtml(a.phone)+'</a></p>':'')+'<div class="actions"><button class="primary" id="closeDetail" >Закрыть</button></div>';showDialog('detailDialog');$('closeDetail').onclick=()=>closeDialog('detailDialog');}});
+$('cards').addEventListener('click',e=>{let f=e.target.closest('[data-fav]');if(f){let id=f.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];safeStorage.setItem('bozor_favorites',JSON.stringify(favorites));render();return;}let d=e.target.closest('[data-detail]');if(d){let a=[...ads,...mine,...seed].find(x=>x.id===d.dataset.detail);if(!a)return;$('detailBody').innerHTML='<h2>'+escapeHtml(a.name)+'</h2><p><b>'+money(a.price)+'</b></p><p>📍 '+escapeHtml(a.city)+' · '+escapeHtml(normalizeCategory(a.category))+'</p><p>'+escapeHtml(a.description||'Маълумоти иловагӣ нест')+'</p>'+(a.phone?'<p>☎️ <a href="tel:'+escapeHtml(a.phone)+'">'+escapeHtml(a.phone)+'</a></p>':'')+'<div class="actions"><button class="primary" id="closeDetail" >Закрыть</button></div>';showDialog('detailDialog');$('closeDetail').onclick=()=>closeDialog('detailDialog');}});
 async function ensureDisplayName(u){
  currentProfile=null;
  if(!u)return false;
