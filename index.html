@@ -491,6 +491,24 @@ body.profile-view-active #profileMenuToggle{
 }
 body.profile-view-active #profileMenuToggle svg path{stroke:#000!important}
 
+
+/* Put the profile Back control in the top-left, opposite the black hamburger. */
+body.profile-view-active .profile-screen-head{
+  position:static!important;min-height:0!important;height:0!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+}
+body.profile-view-active .profile-screen-back{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:fixed!important;top:12px!important;left:16px!important;right:auto!important;
+  z-index:10060!important;width:42px!important;height:42px!important;
+  min-width:42px!important;margin:0!important;padding:0!important;
+  align-items:center!important;justify-content:center!important;
+  background:#fff!important;color:#111!important;
+  border:1px solid #dce5f2!important;border-radius:10px!important;
+  font-size:32px!important;line-height:1!important;
+  box-shadow:0 2px 8px #172b4d18!important;cursor:pointer!important;
+}
+
 </style>
 </head>
 <body>
