@@ -342,6 +342,24 @@ nav b{font-size:26px}
 #cancelLogout{background:#eef3fb;color:#263956}
 #acceptLogout{background:#0759df;color:#fff;box-shadow:0 4px 10px #0759df35}
 
+/* FAQ standalone page */
+#faqPage{position:fixed;inset:0 0 calc(76px + env(safe-area-inset-bottom));z-index:4;background:#fff;color:#14213d;overflow-y:auto;padding:env(safe-area-inset-top) 16px 20px}
+#faqPage[hidden]{display:none!important}
+.faq-head{height:58px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #e7ebf1;background:#fff;position:sticky;top:0;z-index:2}
+.faq-head strong{font-size:22px;color:#17233f;font-weight:700}
+.faq-back{width:42px;height:42px;border:0;border-radius:13px;background:#f3f6fa;color:#0759df;font-size:30px;line-height:1}
+.faq-intro{padding:20px 4px 12px}
+.faq-intro h2{margin:0 0 7px;font-size:20px;color:#14213d}
+.faq-intro p{margin:0;color:#74809a;font-size:14px;line-height:1.5}
+.faq-list{display:flex;flex-direction:column;gap:10px;padding:4px 0 20px}
+.faq-item{border:1px solid #e2eaf5;border-radius:14px;background:#fff;overflow:hidden}
+.faq-item summary{list-style:none;cursor:pointer;position:relative;padding:15px 42px 15px 15px;font-size:14px;line-height:1.4;font-weight:700;color:#17233f}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:'+';position:absolute;right:15px;top:50%;transform:translateY(-50%);font-size:23px;font-weight:400;color:#0759df}
+.faq-item[open] summary{color:#0759df;border-bottom:1px solid #edf1f7}
+.faq-item[open] summary:after{content:'−'}
+.faq-answer{padding:12px 15px 15px;color:#68758a;font-size:13px;line-height:1.6}
+
 /* About BAZAR TJ standalone page */
 #aboutAppPage{position:fixed;inset:0 0 calc(76px + env(safe-area-inset-bottom));z-index:4;background:#fff;color:#14213d;overflow-y:auto;padding:env(safe-area-inset-top) 18px 18px}
 #aboutAppPage[hidden]{display:none!important}
@@ -358,6 +376,28 @@ nav b{font-size:26px}
 <body>
 <header><div class="top"><div class="brand-wrap"><button id="profileMenuToggle" class="profile-menu-toggle" type="button" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round"/></svg></button><div class="brand"><span aria-hidden="true">🛒</span> bazar <em>tj</em></div><div id="profileQuickMenu" class="profile-quick-menu" hidden><button id="quickMenuHome" class="quick-menu-home" type="button" aria-label="Ба асосӣ"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg><span>Главная</span></button><div class="profile-menu-user" id="openAccountSections" role="button" tabindex="0" aria-label="Открыть разделы"><div class="profile-menu-avatar"><svg class="person-mark" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.5 21c.2-5.1 3.5-8 8.5-8s8.3 2.9 8.5 8z"/></svg></div><div class="profile-menu-user-info"><span class="profile-menu-user-label">Имя пользователя</span><strong class="profile-menu-user-name profile-menu-value" id="quickMenuUserName"></strong><span class="profile-menu-user-label profile-menu-phone-label">Номер телефона</span><span class="profile-menu-user-phone profile-menu-value" id="quickMenuUserPhone"></span></div><span class="profile-menu-arrow-mark" aria-hidden="true">›</span></div><div class="profile-quick-title">Меню</div><button id="openProfileFromMenu" type="button"><span><svg class="person-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.8 20c.5-3.7 3.3-5.8 7.2-5.8s6.7 2.1 7.2 5.8"/></svg></span> Мой профиль <b>›</b></button><button id="openSettingsFromMenu" type="button"><span>⚙️</span> Настройка <b>›</b></button><button id="openPaymentsFromMenu" type="button"><span>💳</span> Платёжи <b>›</b></button><button id="openFaqFromMenu" type="button"><span>❔</span> FAQ <b>›</b></button><button id="openAboutFromMenu" type="button"><span>ℹ️</span> О приложении <b>›</b></button><button id="logoutFromMenu" class="menu-logout" type="button"><span>⇥</span> Выйти из аккаунт <b>›</b></button></div></div><div class="search" id="globalSearch"><span>⌕</span><input id="search" type="search" placeholder="Ҷустуҷӯ дар bazar tj..."><button class="filter-btn" id="filterBtn" aria-label="Филтр">☷</button></div><div class="head-actions" hidden><button id="menuBtn"></button><button id="noticeBtn"></button><button id="accountBtn"></button><button id="moreBtn"></button><button id="topPost"></button></div></div></header>
 <div id="accountSectionsPage" class="account-sections-page" hidden><div class="account-sections-head"><button id="closeAccountSections" type="button" aria-label="Назад">‹</button><strong>Мой аккаунт</strong></div><div class="account-sections-card"><div class="account-sections-user"><span class="account-sections-avatar">👤</span><span class="account-sections-user-text"><b id="accountPageUserName">Имя пользователя</b><small>Добро пожаловать!</small></span></div><div class="account-sections-grid"><button class="account-section-tile account-tile-ads" type="button"><span class="account-tile-icon">📣</span><b>Активные объявления</b><strong class="account-tile-count">0</strong><i>›</i></button><button class="account-section-tile account-tile-images" type="button"><span class="account-tile-icon">🖼️</span><b>Изображения</b><strong class="account-tile-count">0</strong><i>›</i></button><button class="account-section-tile account-tile-wallet" type="button"><span class="account-tile-icon">👛</span><b>Кошелёк</b><strong class="account-tile-count">0 сомонӣ</strong><i>›</i></button></div></div></div>
+<section id="faqPage" hidden aria-label="FAQ"><div class="faq-head"><button type="button" class="faq-back" id="closeFaqPage" aria-label="Назад">‹</button><strong>FAQ</strong></div><div class="faq-intro"><h2>Часто задаваемые вопросы</h2><p>Ответы на популярные вопросы о работе BAZAR TJ.</p></div><div class="faq-list">
+<details class="faq-item"><summary>1. Что такое BAZAR TJ?</summary><div class="faq-answer">BAZAR TJ — онлайн-площадка объявлений, где пользователи могут находить товары, размещать предложения о продаже и связываться друг с другом.</div></details>
+<details class="faq-item"><summary>2. Как зарегистрироваться на BAZAR TJ?</summary><div class="faq-answer">Откройте раздел профиля и следуйте инструкциям для входа или регистрации. Если потребуется, укажите свой номер телефона и подтвердите его доступным способом.</div></details>
+<details class="faq-item"><summary>3. Как войти в свой аккаунт?</summary><div class="faq-answer">Откройте меню профиля и выберите вход в аккаунт. Используйте данные, указанные при регистрации.</div></details>
+<details class="faq-item"><summary>4. Как разместить новое объявление?</summary><div class="faq-answer">Нажмите «Добавить», выберите подходящую категорию, заполните информацию о товаре или услуге, добавьте фотографии и отправьте объявление.</div></details>
+<details class="faq-item"><summary>5. Какие фотографии лучше добавлять?</summary><div class="faq-answer">Используйте чёткие фотографии самого товара при хорошем освещении. Покажите внешний вид и важные детали, не скрывая недостатки.</div></details>
+<details class="faq-item"><summary>6. Как правильно выбрать категорию?</summary><div class="faq-answer">Выберите категорию, которая точнее всего описывает ваш товар или услугу. Это поможет другим пользователям быстрее найти объявление.</div></details>
+<details class="faq-item"><summary>7. Как найти нужный товар?</summary><div class="faq-answer">Введите название товара в строку поиска или откройте нужную категорию. При необходимости воспользуйтесь фильтром.</div></details>
+<details class="faq-item"><summary>8. Как пользоваться фильтром?</summary><div class="faq-answer">Откройте фильтр и укажите подходящие параметры, например категорию, диапазон цены и регион, затем примените выбранные условия.</div></details>
+<details class="faq-item"><summary>9. Как посмотреть подробности объявления?</summary><div class="faq-answer">Нажмите на карточку объявления, чтобы открыть его страницу и ознакомиться с доступной информацией и фотографиями.</div></details>
+<details class="faq-item"><summary>10. Как связаться с продавцом?</summary><div class="faq-answer">Откройте объявление и воспользуйтесь доступным способом связи, указанным на его странице.</div></details>
+<details class="faq-item"><summary>11. Как добавить объявление в избранное?</summary><div class="faq-answer">Нажмите на значок сердца у понравившегося объявления. Сохранённые объявления можно посмотреть в разделе «Избранное».</div></details>
+<details class="faq-item"><summary>12. Где найти избранные объявления?</summary><div class="faq-answer">Откройте нижний раздел «Избранное», чтобы посмотреть объявления, которые вы отметили сердцем.</div></details>
+<details class="faq-item"><summary>13. Где посмотреть свои объявления?</summary><div class="faq-answer">Откройте профиль и перейдите в раздел «Активные объявления», если он доступен для вашего аккаунта.</div></details>
+<details class="faq-item"><summary>14. Можно ли изменить или удалить объявление?</summary><div class="faq-answer">Если для вашего объявления доступны соответствующие действия, откройте его в разделе своих объявлений и выберите нужную операцию.</div></details>
+<details class="faq-item"><summary>15. Почему объявление не отображается?</summary><div class="faq-answer">Проверьте, завершена ли публикация и заполнены ли обязательные поля. Если объявление не появляется, обратитесь к администрации через доступный канал связи.</div></details>
+<details class="faq-item"><summary>16. Как пользоваться сообщениями?</summary><div class="faq-answer">Откройте раздел «Сообщения», чтобы просмотреть доступные переписки и ответы пользователей.</div></details>
+<details class="faq-item"><summary>17. Для чего нужен личный профиль?</summary><div class="faq-answer">В профиле находятся данные аккаунта и доступные разделы, включая активные объявления, изображения и кошелёк.</div></details>
+<details class="faq-item"><summary>18. Как защититься от мошенников?</summary><div class="faq-answer">Проверяйте товар и информацию о продавце, не сообщайте пароли и коды подтверждения. Не отправляйте предоплату незнакомым людям без надёжной проверки.</div></details>
+<details class="faq-item"><summary>19. Что делать, если возникла проблема?</summary><div class="faq-answer">Сначала проверьте подключение к интернету и попробуйте повторить действие. Если проблема сохраняется, обратитесь к администрации BAZAR TJ.</div></details>
+<details class="faq-item"><summary>20. Как связаться с администрацией BAZAR TJ?</summary><div class="faq-answer">Используйте доступный раздел сообщений или официальные контактные данные BAZAR TJ, если они опубликованы в приложении.</div></details>
+</div></section>
 <section id="aboutAppPage" hidden aria-label="О приложении"><div class="about-app-head"><button type="button" class="about-app-back" id="closeAboutApp" aria-label="Назад">‹</button><strong>О приложении</strong></div><div class="about-app-content"><div class="brand about-app-logo" aria-label="bazar tj"><span aria-hidden="true">🛒</span> bazar <em>tj</em></div></div></section>
 <main>
 <section class="stories" id="stories" aria-label="Сторис">
@@ -1031,7 +1071,8 @@ $('openProfileFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hid
 const closeQuickMenu=()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');};
 $('openSettingsFromMenu').addEventListener('click',()=>{closeQuickMenu();openSettings();});
 $('openPaymentsFromMenu').addEventListener('click',()=>{closeQuickMenu();view='profile';render();$('profileWallet').click();window.scrollTo({top:0,behavior:'smooth'});});
-$('openFaqFromMenu').addEventListener('click',()=>{closeQuickMenu();alert('FAQ — Саволҳои маъмул. Маълумот ба зудӣ илова мешавад.');});
+$('openFaqFromMenu').addEventListener('click',()=>{closeQuickMenu();$('faqPage').hidden=false;});
+$('closeFaqPage').addEventListener('click',()=>{$('faqPage').hidden=true;});
 $('openAboutFromMenu').addEventListener('click',()=>{closeQuickMenu();$('aboutAppPage').hidden=false;});
 $('closeAboutApp').addEventListener('click',()=>{$('aboutAppPage').hidden=true;});
 $('logoutFromMenu').addEventListener('click',()=>{closeQuickMenu();showDialog('logoutConfirmDialog');});
