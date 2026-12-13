@@ -36,9 +36,25 @@ service cloud.firestore {
       allow update: if isOwner()
         || (signedIn()
           && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['ownerHidden', 'ownerDeletedAt'])
-          && request.resource.data.ownerHidden == true);
+          && request.resource.data.ownerHidden == true)
+        || (signedIn()
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['name','price','priceNegotiable','category','city','description','imageUrls','imageUrl','status'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 90
+          && request.resource.data.city is string
+          && request.resource.data.city.size() <= 60
+          && request.resource.data.description is string
+          && request.resource.data.description.size() <= 1000
+          && request.resource.data.price is number
+          && request.resource.data.price >= 0);
       allow delete: if isOwner();
     }
 
