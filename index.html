@@ -1132,7 +1132,26 @@ const closeQuickMenu=()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle
 $('openSettingsFromMenu').addEventListener('click',()=>{closeQuickMenu();openSettings();});
 $('openPaymentsFromMenu').addEventListener('click',()=>{closeQuickMenu();$('paymentsPage').hidden=false;window.scrollTo({top:0,behavior:'smooth'});});
 $('closePaymentsPage').addEventListener('click',()=>{$('paymentsPage').hidden=true;});
-document.querySelectorAll('.payment-provider').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.payment-provider').forEach(item=>item.classList.remove('selected'));btn.classList.add('selected');}));
+const paymentApps={
+'Alif':{pkg:'tj.alif.mobi',url:'https://play.google.com/store/apps/details?id=tj.alif.mobi'},
+'DC Next':{pkg:'tj.dc.next1',url:'https://play.google.com/store/apps/details?id=tj.dc.next1'},
+'Эсхата онлайн':{pkg:'com.eskhata.online',url:'https://play.google.com/store/apps/details?id=com.eskhata.online'},
+'Imonlane':{pkg:'tj.imcon.wallet.imon.prod',url:'https://play.google.com/store/apps/details?id=tj.imcon.wallet.imon.prod'},
+'Megafon':{pkg:'ru.polyphone.polyphone.megafon',url:'https://play.google.com/store/apps/details?id=ru.polyphone.polyphone.megafon'},
+'Zet mobile':{pkg:'com.zet.ZET_MOBILE_app',url:'https://play.google.com/store/apps/details?id=com.zet.ZET_MOBILE_app'},
+'Tcell':{pkg:'tj.tcell.odp',url:'https://play.google.com/store/apps/details?id=tj.tcell.odp'},
+'Babilon M':{pkg:'com.babilon.mybabilon',url:'https://play.google.com/store/apps/details?id=com.babilon.mybabilon'}
+};
+document.querySelectorAll('.payment-provider').forEach(btn=>btn.addEventListener('click',()=>{
+ const amount=Number($('paymentAmount')?.value||0);
+ if(!Number.isFinite(amount)||amount<=0){alert('Сначала сумму платежа в сомони ворид кунед.');$('paymentAmount')?.focus();return;}
+ document.querySelectorAll('.payment-provider').forEach(item=>item.classList.remove('selected'));
+ btn.classList.add('selected');
+ const app=paymentApps[btn.dataset.provider];
+ if(!app){alert('Приложение пока доступно нест.');return;}
+ const fallback=encodeURIComponent(app.url);
+ window.location.href='intent://launch/#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+app.pkg+';S.browser_fallback_url='+fallback+';end';
+}));
 $('openFaqFromMenu').addEventListener('click',()=>{closeQuickMenu();$('faqPage').hidden=false;});
 $('closeFaqPage').addEventListener('click',()=>{$('faqPage').hidden=true;});
 $('openAboutFromMenu').addEventListener('click',()=>{closeQuickMenu();$('aboutAppPage').hidden=false;});
