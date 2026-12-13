@@ -343,11 +343,12 @@ nav b{font-size:26px}
 #acceptLogout{background:#0759df;color:#fff;box-shadow:0 4px 10px #0759df35}
 
 /* About BAZAR TJ standalone page */
-#aboutAppPage{position:fixed;inset:0;z-index:30;background:#f5f8ff;overflow-y:auto;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom)}
+#aboutAppPage{position:fixed;inset:0 0 calc(76px + env(safe-area-inset-bottom));z-index:4;background:#fff;color:#14213d;overflow-y:auto;padding:env(safe-area-inset-top) 18px 18px}
 #aboutAppPage[hidden]{display:none!important}
-.about-app-head{height:58px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #e0e8f6}
-.about-app-back{width:42px;height:42px;border:0;border-radius:13px;background:#eaf1ff;color:#0759df;font-size:30px;line-height:1}
-.about-app-content{min-height:calc(100% - 58px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:70px 10px 30px;text-align:center}
+.about-app-head{height:58px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #e7ebf1;background:#fff}
+.about-app-head strong{font-size:22px;color:#17233f;font-weight:700}
+.about-app-back{width:42px;height:42px;border:0;border-radius:13px;background:#f3f6fa;color:#17233f;font-size:30px;line-height:1}
+.about-app-content{min-height:calc(100% - 58px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 10px 30px;text-align:center;background:#fff}
 .about-app-logo{display:block;white-space:nowrap;margin:0 auto 26px!important}
 .about-app-title{font-size:21px;font-weight:800;color:#14213d;margin:0 0 10px}
 .about-app-description{max-width:320px;color:#74809a;font-size:14px;line-height:1.6;margin:0}
