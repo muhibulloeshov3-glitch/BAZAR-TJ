@@ -814,11 +814,323 @@ function render(){
   $('cards').innerHTML='<section class="profile-screen">'+
    '<section class="profile-info-list">'+
     '<div class="profile-info-card"><div class="profile-info-copy"><span>Имя пользователя</span><b>'+escapeHtml(currentProfile?.displayName||'Не указано')+'</b></div><button class="profile-info-edit" data-profile-edit="name" aria-label="Изменить имя">✎</button></div>'+
-    '<div class="profile-info-card"><div class="profile-info-copy"><span>Email</span><b>'+escapeHtml(currentProfile?.email||'Не указан')+'</b></div><button class="profile-info-edit" data-profile-edit="email" aria-label="Изменить email">✎</button></div>'+
+    '<div class="profile-info-card"><div class="profile-info-copy"><span>Email</span><b>'+escapeHtml(currentProfile?.email||auth.currentUser?.email||'Не указан')+'</b></div><button class="profile-info-edit" data-profile-edit="email" aria-label="Изменить email">✎</button></div>'+
     '<div class="profile-info-card"><div class="profile-info-copy"><span>Номер телефона</span><b>'+escapeHtml(auth.currentUser?.phoneNumber||user?.phoneNumber||'Не указан')+'</b></div><button class="profile-info-edit" data-profile-edit="phone" aria-label="Изменить номер телефона">✎</button></div>'+
    '</section></section>';
-  $('profileMine').onclick=()=>{view='mine';render();};
-  $('profileFav').onclick=()=>{view='favorites';render();};
-  $('profileWallet').onclick=()=>{$('walletDetails').hidden=!$('walletDetails').hidden;$('walletDetails').scrollIntoView({behavior:'smooth',block:'nearest'});};
-  $('walletBanks').onclick=()=>{$('walletDetails').hidden=!$('walletDetails').hidden;};
-  document.querySelectorAll('[data-profile-edit]').forEach(btn=>btn.addEventListener('click',()=>openPersonal(btn.dataset.profileEdit)));>
+  document.querySelectorAll('[data-profile-edit]').forEach(btn=>btn.addEventListener('click',()=>openPersonal(btn.dataset.profileEdit)));
+  return;
+ }
+ let list=source.filter(a=>(q||category==='Все'||normalizeCategory(a.category)===normalizeCategory(category))&&(!filterMin||Number(a.price||0)>=Number(filterMin))&&(!filterMax||Number(a.price||0)<=Number(filterMax))&&(!filterRegion||String(a.city||'').toLowerCase().includes(filterRegion.toLowerCase()))&&(view!=='favorites'||favorites.includes(a.id))&&(view!=='mine'||(!a.demo&&user&&a.ownerUid===user.uid))&&(a.name+' '+a.city+' '+normalizeCategory(a.category)+' '+(a.description||'')).toLowerCase().includes(q));
+ list.sort((a,b)=>(b.created||0)-(a.created||0));
+ $('listTitle').textContent=view==='favorites'?'Дӯстдоштаҳо':view==='mine'?'Эълонҳои ман':'Эълонҳо';
+ const photoFor=a=>a.imageUrl||({'Недвижимость':'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80','Транспорт':'https://static.tildacdn.com/tild3331-3234-4234-b263-336637623735/Group_29.png?auto=format&fit=crop&w=600&q=80','Телефоны и связь':'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80','Мебель':'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80','Одежда':'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80'}[normalizeCategory(a.category)]||'https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=600&q=80');
+ $('cards').innerHTML=list.length?list.map(a=>'<article class="item" data-detail="'+a.id+'"><div class="photo"><img loading="lazy" src="'+photoFor(a)+'" alt="'+escapeHtml(a.name)+'"></div><div class="info"><div class="price">'+money(a.price)+'</div><div class="name">'+escapeHtml(a.name)+'</div><div class="place">📍 '+escapeHtml(a.city)+'</div></div></article>').join(''):'<div class="empty">Объявления не найдены.<br>Разместите первое объявление!</div>';
+}
+async function refreshAds(){
+ try{
+  const pub=await db.collection('listings').where('status','==','approved').get();
+  ads=pub.docs.map(d=>({id:d.id,...d.data()}));
+  mine=[];
+  if(user){const own=await db.collection('listings').where('ownerUid','==',user.uid).get();mine=own.docs.map(d=>({id:d.id,...d.data()}));}
+ }catch(e){
+  console.error('BOZOR TJ: хатои Firestore:',e);
+  ads=[];
+  mine=[];
+ }
+ // Ҳатто агар база дастнорас бошад, эълонҳои намунавӣ бояд намоён бошанд.
+ render();
+}
+function showDialog(id){const d=$(id);if(!d)return;try{if(!d.open&&typeof d.showModal==='function')d.showModal();else if(!d.open)d.setAttribute('open','');}catch(e){d.setAttribute('open','');}}
+function closeDialog(id){const d=$(id);if(!d)return;try{if(typeof d.close==='function')d.close();else d.removeAttribute('open');}catch(e){d.removeAttribute('open');}}
+let confirmationResult=null,recaptchaVerifier=null,authStep='phone';
+
+
+/* Complete interface language layer: translates original UI strings only, never user-written ad content. */
+const UI_TRANSLATIONS={
+ ru:{
+ 'Моя история':'Моя история','Выберите фото или видео.':'Выберите фото или видео.','Поддерживаются только фото и видео.':'Поддерживаются только фото и видео.','Максимальный размер файла — 20 МБ.':'Максимальный размер файла — 20 МБ.','Загрузка...':'Загрузка...','Опубликовать':'Опубликовать','Отмена':'Отмена','Добавьте фото или видео. История будет доступна 24 часа.':'Добавьте фото или видео. История будет доступна 24 часа.','Категорияҳо':'Категории','Огоҳинома':'Уведомления','Избранное':'Избранное','Меню':'Меню','Эълони нав':'Новое объявление','Ҷустуҷӯ дар BOZOR TJ...':'Поиск в BOZOR TJ...','Ҷустуҷӯ дар bazar tj...':'Поиск в bazar tj...',
+ 'Хона':'Недвижимость','Сохтмон':'Строительство','Транспорт':'Транспорт','Телефон':'Телефоны и связь','Компьютер':'Компьютеры','Либос':'Одежда','Бештар':'Ещё','Строительство':'Строительство','Электрика':'Электрика','Техникаи маишӣ':'Бытовая техника',
+ 'Категорияҳо':'Категории','Эълонҳои охирин':'Последние объявления','Ҳамаи эълонҳо →':'Все объявления →','Аввал арзон':'Сначала дешёвые','Аввал қимат':'Сначала дорогие',
+ 'Асосӣ':'Главная','Эълон':'Объявление','Чат':'Чат','Профил':'Профиль','Дӯстдоштаҳо':'Избранное','Эълонҳои ман':'Мои объявления','Эълонҳо':'Объявления','Ҳама':'Все',
+ 'Маълумот':'Подробнее','Эълон ёфт нашуд.':'Объявления не найдены.','Эълони аввалинро худатон гузоред!':'Разместите первое объявление!',
+ 'Хуш омадед ба BOZOR TJ!':'Добро пожаловать в BOZOR TJ!','Барои анҷом додани сабти ном ном ва насабатонро нависед. Ин ном дар чат ба дигар истифодабарандагон нишон дода мешавад.':'Для завершения регистрации введите имя и фамилию. Это имя будет отображаться другим пользователям в чате.',
+ 'Ному насаб':'Имя и фамилия','Масалан, Муҳаммад Раҳимов':'Например, Иван Иванов','Рақами телефони шумо махфӣ мемонад ва дар чат нишон дода намешавад.':'Ваш номер телефона останется конфиденциальным и не будет отображаться в чате.',
+ 'Сабт кардан ва идома':'Сохранить и продолжить','Танзимот':'Настройки','Идоракунии барнома':'Управление приложением','ЗАБОН':'ЯЗЫК','Забони барнома':'Язык приложения','Забони дилхоҳро интихоб кунед':'Выберите язык','Тоҷикӣ':'Таджикский','КУРС':'ВАЛЮТА','Асъори намоиш':'Отображаемая валюта','Нархҳо бо кадом асъор нишон дода шаванд':'В какой валюте показывать цены','Сомонӣ (TJS)':'Сомони (TJS)','Доллар (USD)':'Доллар (USD)','Рубл (RUB)':'Рубль (RUB)','Филтр':'Фильтр','Нарх':'Цена','Аз':'От','То':'До','Минтақа':'Регион','Ҳамаи минтақаҳо':'Все регионы','Асъор':'Валюта','Қабул':'Принять','Поиск в bazar tj...':'Поиск в bazar tj...','ВНЕШНИЙ ВИД':'ВНЕШНИЙ ВИД','Намуди зоҳирӣ':'Оформление','Ранги барномаро интихоб кунед':'Выберите тему приложения','Сиёҳ':'Тёмная','Сафед':'Светлая','Сабз':'Зелёная','ҲИСОБ':'АККАУНТ','Удалить аккаунт':'Удалить аккаунт','Дархости нест кардани ҳисоби шумо':'Запрос на удаление аккаунта','Дархост':'Запросить','Пеш аз нест кардан, дархост тасдиқ карда мешавад. Несткунии пурраи ҳисоб бояд аз ҷониби мудир анҷом дода шавад.':'Перед удалением запрос должен быть подтверждён. Полное удаление аккаунта выполняет администратор.','Сабт кардан':'Сохранить','Маълумоти шахсӣ':'Личные данные','Рақами телефон':'Номер телефона','Рақами телефон аз ҳисоби тасдиқшуда гирифта мешавад ва дар ин ҷо иваз намешавад.':'Номер телефона берётся из подтверждённого аккаунта и здесь не изменяется.','Пӯшидан':'Закрыть','Бозгашт':'Назад','Тағйири ном':'Изменить имя','Хизматрасонии дастгирӣ ба зудӣ дастрас мешавад.':'Дастгирии муштариён скоро станет доступна.','Дастгирии муштариён':'Дастгирии муштариён','Танзимот':'Настройки','Баромадан':'Выйти','Аз ҳисоб баромадан?':'Выйти из аккаунта?','Ҳамён':'Кошелёк','Ҳамёни ман':'Мой кошелёк','Бонкҳо ва пардохтҳо':'Банки и платежи','Илова ва пайвасти кортҳои бонкӣ дар ин бахш ҷойгир мешавад.':'Добавление и подключение банковских карт появится в этом разделе.','Пардохти онлайн ҳоло ба низоми бонкӣ пайваст нашудааст.':'Онлайн-платежи пока не подключены к банковской системе.',
+ 'Номи мол ё хизмат':'Название товара или услуги','Чиро ба фурӯш мегузоред ё кадом хизматро пешниҳод мекунед?':'Что вы продаёте или какую услугу предлагаете?','Номи эълон':'Название объявления','Масалан, iPhone 13':'Например, iPhone 13','Нархро нависед':'Укажите цену','Нархро бо сомонӣ нишон диҳед.':'Укажите цену в сомони.','Нарх (сомонӣ)':'Цена (сомони)','Нарх мувофиқа мешавад':'Цена договорная','Нарх мувофиқа мешавад':'Цена договорная','Категорияро интихоб кунед':'Выберите категорию','Эълонатон ба кадом гурӯҳ дохил мешавад?':'К какой категории относится объявление?','Категория':'Категория','Интихоб кунед':'Выберите','Суратҳои мол':'Фотографии товара','То 5 сурат илова кунед. Сурат ба харидор барои шинохтани мол ёрӣ медиҳад.':'Добавьте до 5 фотографий. Они помогут покупателю узнать товар.','Интихоби суратҳо':'Выбрать фотографии','Суратҳо ихтиёрӣ ҳастанд. Метавонед ин қадамро гузаред.':'Фотографии необязательны. Этот шаг можно пропустить.','Ҷойгиршавӣ':'Местоположение','Эълон дар кадом шаҳр ё ноҳия аст?':'В каком городе или районе находится товар?','Шаҳр ё ноҳия':'Город или район','Масалан, Душанбе':'Например, Душанбе','Маълумоти иловагӣ':'Дополнительная информация','Ҳолат, хусусиятҳо ва маълумоти муҳимро нависед.':'Укажите состояние, характеристики и важные сведения.','Тавсифи эълон':'Описание объявления','Масалан, ҳолати мол, андоза, сол, хусусиятҳо...':'Например, состояние, размер, год, характеристики...','Рақами тамос':'Контактный номер','Харидорон бо рақами тасдиқшудаи ҳисоби шумо тамос мегиранд.':'Покупатели смогут связаться с вами по подтверждённому номеру аккаунта.','Рақами телефони аккаунт':'Номер телефона аккаунта','Ин рақам аз ҳисоби тасдиқшудаи шумо гирифта мешавад ва барои эълон иваз карда намешавад. Барои истифодаи рақами дигар, аввал рақами ҳисоби худро тағйир дода, онро бо SMS тасдиқ кунед.':'Этот номер берётся из подтверждённого аккаунта и не может быть изменён в объявлении. Чтобы использовать другой номер, измените номер аккаунта и подтвердите его по SMS.','Санҷиши эълон':'Проверка объявления','Маълумотро бодиққат бинед. Агар чизе нодуруст бошад, ба қадами пешина баргардед.':'Внимательно проверьте данные. Если есть ошибка, вернитесь к предыдущему шагу.','Бале, ман маълумоти воридкардаамро тасдиқ мекунам ва розӣ ҳастам, ки эълон барои санҷиш фиристода шавад.':'Я подтверждаю введённые данные и согласен отправить объявление на проверку.','Қафо':'Назад','Бале, фиристодан':'Да, отправить','Воридшавӣ бо телефон':'Вход по телефону','SMS-коди 6-рақама':'6-значный SMS-код','Рақами телефонро бо рамзи кишвар ворид кунед. Барои Тоҷикистон: +992.':'Введите номер телефона с кодом страны. Для Таджикистана: +992.','Ирсоли SMS-код':'Отправить SMS-код','Тағйири рақам':'Изменить номер','Барои гузоштани эълон аввал бо рақами телефон ворид шавед.':'Чтобы разместить объявление, сначала войдите по номеру телефона.','Тасдиқи код':'Подтвердить код','SMS-кодро ворид кунед':'Введите SMS-код','Рақамро бо формати байналмилалӣ нависед, масалан +992900000000.':'Введите номер в международном формате, например +992900000000.','SMS-коди 6-рақамаро дуруст ворид кунед.':'Введите правильный 6-значный SMS-код.','Рақами телефон нодуруст аст.':'Неверный номер телефона.','Кӯшишҳо зиёд шуданд. Баъдтар такрор кунед.':'Слишком много попыток. Повторите позже.','Воридшавӣ бо телефон ҳоло дар Firebase фаъол нест.':'Вход по телефону пока не включён в Firebase.','Хато: ':'Ошибка: ','Пешнамоиши сурат':'Предпросмотр фото','То 5 сурат интихоб кунед.':'Выберите не более 5 фотографий.','Барои фиристодан, дурустии маълумотро тасдиқ кунед.':'Подтвердите правильность данных перед отправкой.','Фиристода мешавад...':'Отправка...','Эълон қабул шуд. Пас аз санҷиши мудир нашр мешавад.':'Объявление принято. Оно будет опубликовано после проверки администратором.','Эълон нигоҳ дошта нашуд: ':'Не удалось сохранить объявление: ','Хатои номаълум':'Неизвестная ошибка','Огоҳиномаҳои нав ҳоло нестанд.':'Новых уведомлений пока нет.','Нарх мувофиқа мешавад':'Цена договорная','Нест':'Нет','Илова нашудааст':'Не добавлено','Ном':'Название','Нарх':'Цена','Суратҳо':'Фотографии','Телефон':'Телефон','Шаҳр / ноҳия':'Город / район','Маълумот':'Подробнее','Маълумоти иловагӣ нест':'Нет дополнительной информации','Эълон ёфт нашуд.':'Объявления не найдены.','Номи истифодабаранда':'Имя пользователя','Эълонҳо':'Объявления','Сабт мешавад...':'Сохранение...','Ному насабро дуруст нависед.':'Введите корректные имя и фамилию.','Маълумоти шахсӣ сабт шуд.':'Личные данные сохранены.','Хато ҳангоми сабт: ':'Ошибка при сохранении: ','Ном сабт нашуд: ':'Не удалось сохранить имя: ','Профил бор нашуд. Лутфан интернет ва иҷозатҳои Firebase-ро санҷед.':'Не удалось загрузить профиль. Проверьте интернет и разрешения Firebase.','Ҳисоб':'Аккаунт','Воридшавӣ':'Войти','Аз ҳисоб баромадан?':'Выйти из аккаунта?','Маълумот':'Подробнее'
+ },
+ en:{
+ 'Моя история':'My story','Выберите фото или видео.':'Choose a photo or video.','Поддерживаются только фото и видео.':'Only photos and videos are supported.','Максимальный размер файла — 20 МБ.':'Maximum file size is 20 MB.','Загрузка...':'Uploading...','Опубликовать':'Publish','Отмена':'Cancel','Добавьте фото или видео. История будет доступна 24 часа.':'Add a photo or video. Your story will be available for 24 hours.','Категорияҳо':'Categories','Огоҳинома':'Notifications','Избранное':'Favorites','Меню':'Menu','Эълони нав':'New listing','Ҷустуҷӯ дар BOZOR TJ...':'Search BOZOR TJ...',
+ 'Хона':'Real estate','Транспорт':'Transport','Телефон':'Phones & connectivity','Компьютер':'Computers','Либос':'Clothing','Бештар':'More','Строительство':'Construction','Электрика':'Electrical','Техникаи маишӣ':'Home appliances',
+ 'Эълонҳои охирин':'Latest listings','Ҳамаи эълонҳо →':'All listings →','Навтарин':'Newest first','Аввал арзон':'Lowest price first','Аввал қимат':'Highest price first',
+ 'Асосӣ':'Home','Эълон':'Post','Чат':'Chat','Профил':'Profile','Дӯстдоштаҳо':'Favorites','Эълонҳои ман':'My listings','Эълонҳо':'Listings','Ҳама':'All',
+ 'Маълумот':'Details','Эълон ёфт нашуд.':'No listings found.','Эълони аввалинро худатон гузоред!':'Post the first listing!',
+ 'Хуш омадед ба BOZOR TJ!':'Welcome to BOZOR TJ!','Барои анҷом додани сабти ном ном ва насабатонро нависед. Ин ном дар чат ба дигар истифодабарандагон нишон дода мешавад.':'To complete registration, enter your first and last name. This name will be shown to other users in chat.',
+ 'Ному насаб':'Full name','Масалан, Муҳаммад Раҳимов':'For example, John Smith','Рақами телефони шумо махфӣ мемонад ва дар чат нишон дода намешавад.':'Your phone number stays private and will not be shown in chat.',
+ 'Сабт кардан ва идома':'Save and continue','Танзимот':'Settings','Идоракунии барнома':'App management','ЗАБОН':'LANGUAGE','Забони барнома':'App language','Забони дилхоҳро интихоб кунед':'Choose your preferred language','Тоҷикӣ':'Tajik','КУРС':'CURRENCY','Асъори намоиш':'Display currency','Нархҳо бо кадом асъор нишон дода шаванд':'Choose which currency prices use','Сомонӣ (TJS)':'Somoni (TJS)','Доллар (USD)':'US Dollar (USD)','Рубл (RUB)':'Russian Ruble (RUB)','Филтр':'Filter','Нарх':'Price','Аз':'From','То':'To','Минтақа':'Region','Ҳамаи минтақаҳо':'All regions','Асъор':'Currency','Қабул':'Apply','Поиск в bazar tj...':'Search in bazar tj...','ВНЕШНИЙ ВИД':'APPEARANCE','Намуди зоҳирӣ':'Appearance','Ранги барномаро интихоб кунед':'Choose the app theme','Сиёҳ':'Dark','Сафед':'Light','Сабз':'Green','ҲИСОБ':'ACCOUNT','Удалить аккаунт':'Delete account','Дархости нест кардани ҳисоби шумо':'Request account deletion','Дархост':'Request','Пеш аз нест кардан, дархост тасдиқ карда мешавад. Несткунии пурраи ҳисоб бояд аз ҷониби мудир анҷом дода шавад.':'The request must be confirmed before deletion. Full account deletion must be completed by an administrator.','Сабт кардан':'Save','Маълумоти шахсӣ':'Personal information','Рақами телефон':'Phone number','Рақами телефон аз ҳисоби тасдиқшуда гирифта мешавад ва дар ин ҷо иваз намешавад.':'Your phone number comes from your verified account and cannot be changed here.','Пӯшидан':'Close','Бозгашт':'Back','Тағйири ном':'Edit name','Хизматрасонии дастгирӣ ба зудӣ дастрас мешавад.':'Support will be available soon.','Дастгирии муштариён':'Support','Танзимот':'Settings','Баромадан':'Log out','Аз ҳисоб баромадан?':'Log out?','Ҳамён':'Wallet','Ҳамёни ман':'My wallet','Бонкҳо ва пардохтҳо':'Banks and payments','Илова ва пайвасти кортҳои бонкӣ дар ин бахш ҷойгир мешавад.':'Adding and connecting bank cards will be available here.','Пардохти онлайн ҳоло ба низоми бонкӣ пайваст нашудааст.':'Online payments are not connected to the banking system yet.',
+ 'Номи мол ё хизмат':'Product or service name','Чиро ба фурӯш мегузоред ё кадом хизматро пешниҳод мекунед?':'What are you selling or what service are you offering?','Номи эълон':'Listing title','Масалан, iPhone 13':'For example, iPhone 13','Нархро нависед':'Enter the price','Нархро бо сомонӣ нишон диҳед.':'Enter the price in somoni.','Нарх (сомонӣ)':'Price (TJS)','Нарх мувофиқа мешавад':'Price negotiable','Категорияро интихоб кунед':'Choose a category','Эълонатон ба кадом гурӯҳ дохил мешавад?':'Which category does your listing belong to?','Категория':'Category','Интихоб кунед':'Select','Суратҳои мол':'Product photos','То 5 сурат илова кунед. Сурат ба харидор барои шинохтани мол ёрӣ медиҳад.':'Add up to 5 photos to help buyers identify the item.','Интихоби суратҳо':'Choose photos','Суратҳо ихтиёрӣ ҳастанд. Метавонед ин қадамро гузаред.':'Photos are optional. You can skip this step.','Ҷойгиршавӣ':'Location','Эълон дар кадом шаҳр ё ноҳия аст?':'Which city or district is the listing in?','Шаҳр ё ноҳия':'City or district','Масалан, Душанбе':'For example, Dushanbe','Маълумоти иловагӣ':'Additional information','Ҳолат, хусусиятҳо ва маълумоти муҳимро нависед.':'Enter condition, features, and other important details.','Тавсифи эълон':'Listing description','Масалан, ҳолати мол, андоза, сол, хусусиятҳо...':'For example, condition, size, year, features...','Рақами тамос':'Contact number','Харидорон бо рақами тасдиқшудаи ҳисоби шумо тамос мегиранд.':'Buyers will contact you using your verified account number.','Рақами телефони аккаунт':'Account phone number','Ин рақам аз ҳисоби тасдиқшудаи шумо гирифта мешавад ва барои эълон иваз карда намешавад. Барои истифодаи рақами дигар, аввал рақами ҳисоби худро тағйир дода, онро бо SMS тасдиқ кунед.':'This number comes from your verified account and cannot be changed for a listing. To use another number, change your account number and verify it by SMS.','Санҷиши эълон':'Review listing','Маълумотро бодиққат бинед. Агар чизе нодуруст бошад, ба қадами пешина баргардед.':'Review the details carefully. If something is wrong, go back to the previous step.','Бале, ман маълумоти воридкардаамро тасдиқ мекунам ва розӣ ҳастам, ки эълон барои санҷиш фиристода шавад.':'I confirm the information I entered and agree to submit the listing for review.','Қафо':'Back','Бале, фиристодан':'Yes, submit','Воридшавӣ бо телефон':'Sign in with phone','SMS-коди 6-рақама':'6-digit SMS code','Рақами телефонро бо рамзи кишвар ворид кунед. Барои Тоҷикистон: +992.':'Enter your phone number with country code. Tajikistan: +992.','Ирсоли SMS-код':'Send SMS code','Тағйири рақам':'Change number','Барои гузоштани эълон аввал бо рақами телефон ворид шавед.':'Sign in with your phone number before posting a listing.','Тасдиқи код':'Verify code','SMS-кодро ворид кунед':'Enter SMS code','Рақамро бо формати байналмилалӣ нависед, масалан +992900000000.':'Enter the number in international format, e.g. +992900000000.','SMS-коди 6-рақамаро дуруст ворид кунед.':'Enter a valid 6-digit SMS code.','Рақами телефон нодуруст аст.':'Invalid phone number.','Кӯшишҳо зиёд шуданд. Баъдтар такрор кунед.':'Too many attempts. Try again later.','Воридшавӣ бо телефон ҳоло дар Firebase фаъол нест.':'Phone sign-in is not enabled in Firebase yet.','Хато: ':'Error: ','Пешнамоиши сурат':'Photo preview','То 5 сурат интихоб кунед.':'Choose up to 5 photos.','Барои фиристодан, дурустии маълумотро тасдиқ кунед.':'Confirm the information is correct before submitting.','Фиристода мешавад...':'Submitting...','Эълон қабул шуд. Пас аз санҷиши мудир нашр мешавад.':'Listing received. It will be published after administrator review.','Эълон нигоҳ дошта нашуд: ':'Could not save listing: ','Хатои номаълум':'Unknown error','Огоҳиномаҳои нав ҳоло нестанд.':'There are no new notifications.','Нест':'None','Илова нашудааст':'Not added','Ном':'Name','Нарх':'Price','Суратҳо':'Photos','Телефон':'Phone','Шаҳр / ноҳия':'City / district','Маълумоти иловагӣ нест':'No additional information','Номи истифодабаранда':'User name','Сабт мешавад...':'Saving...','Ному насабро дуруст нависед.':'Enter a valid full name.','Маълумоти шахсӣ сабт шуд.':'Personal information saved.','Хато ҳангоми сабт: ':'Error while saving: ','Ном сабт нашуд: ':'Name could not be saved: ','Профил бор нашуд. Лутфан интернет ва иҷозатҳои Firebase-ро санҷед.':'Could not load profile. Check your internet connection and Firebase permissions.','Ҳисоб':'Account','Воридшавӣ':'Sign in'
+ }
+};
+const uiOriginalText=new WeakMap(),uiOriginalAttrs=new WeakMap();
+function uiTranslateValue(value,lang){
+ const dict=UI_TRANSLATIONS[lang];if(!dict)return value;
+ const trimmed=String(value).trim();
+ if(dict[trimmed])return String(value).replace(trimmed,dict[trimmed]);
+ let out=String(value);
+ if(/^Қадами \d+ аз \d+$/.test(trimmed)){const m=trimmed.match(/\d+/g);return lang==='ru'?'Шаг '+m[0]+' из '+m[1]:'Step '+m[0]+' of '+m[1];}
+ if(/^\d+ сурат$/.test(trimmed))return trimmed.replace(/\d+/,trimmed.match(/\d+/)[0])+(lang==='ru'?' фото':' photos');
+ if(/^Нархро мувофиқа мешавад$/.test(trimmed))return lang==='ru'?'Цена договорная':'Price negotiable';
+ return out;
+}
+function applyLanguage(lang){
+ lang='ru';
+ document.documentElement.lang=lang;
+ const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let node;while(node=walk.nextNode()){
+  if(!uiOriginalText.has(node))uiOriginalText.set(node,node.nodeValue);
+  const original=uiOriginalText.get(node);
+  node.nodeValue=lang==='tg'?original:uiTranslateValue(original,lang);
+ }
+ document.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label],input[aria-label]').forEach(el=>{
+  let saved=uiOriginalAttrs.get(el);if(!saved){saved={};['placeholder','aria-label'].forEach(k=>{if(el.hasAttribute(k))saved[k]=el.getAttribute(k);});uiOriginalAttrs.set(el,saved);}
+  ['placeholder','aria-label'].forEach(k=>{if(saved[k]!==undefined)el.setAttribute(k,lang==='tg'?saved[k]:uiTranslateValue(saved[k],lang));});
+ });
+ const titleMap={tg:'BOZOR TJ — Бозори Тоҷикистон',ru:'BOZOR TJ — Рынок Таджикистана',en:'BOZOR TJ — Tajikistan Marketplace'};
+ document.title=titleMap[lang];
+}
+localStorage.setItem('bozor_language','ru');
+applyLanguage('ru');
+const uiLanguageObserver=new MutationObserver(()=>applyLanguage('ru'));
+uiLanguageObserver.observe(document.body,{childList:true,subtree:true});
+
+function openSettings(){
+ $('appLanguage').value=localStorage.getItem('bozor_language')||'ru';
+ $('appTheme').value=localStorage.getItem('bozor_theme')||'dark';
+ $('appCurrency').value=localStorage.getItem('bozor_currency')||'TJS';
+ const accountName=$('settingsAccountName');if(accountName)accountName.textContent=currentProfile?.displayName||'';
+ const accountPhone=$('settingsAccountPhone');if(accountPhone)accountPhone.textContent=auth.currentUser?.phoneNumber||'Ворид нашудаед';
+ showDialog('settingsDialog');
+}
+let personalEditField='name';
+function openPersonal(field='name'){
+ if(!user){openAuth();return;}
+ personalEditField=field;
+ if(field==='phone'){alert('Рақами телефон бо SMS тасдиқ шудааст. Барои иваз кардан тасдиқи дубораи SMS лозим аст.');return;}
+ const config={name:{title:'Изменить имя пользователя',label:'Имя пользователя',value:currentProfile?.displayName||'',type:'text'},email:{title:'Изменить Email',label:'Email',value:currentProfile?.email||auth.currentUser?.email||'',type:'email'}};
+ const item=config[field]||config.name;
+ $('personalTitle').textContent=item.title;$('personalValueLabel').textContent=item.label;
+ $('personalValue').type=item.type;$('personalValue').value=item.value;
+ $('personalMessage').hidden=true;showDialog('personalDialog');
+}
+function applyTheme(theme){
+ document.documentElement.dataset.theme=['dark','green'].includes(theme)?theme:'light';
+}
+applyTheme(localStorage.getItem('bozor_theme')||'dark');
+$('saveSettings').onclick=()=>{
+ const lang=$('appLanguage').value, theme=$('appTheme').value, currency=$('appCurrency').value;
+ localStorage.setItem('bozor_language',lang);
+ localStorage.setItem('bozor_theme',theme);
+ localStorage.setItem('bozor_currency',currency);
+ document.documentElement.lang=lang;
+ applyLanguage(lang);
+ applyTheme(theme);
+ closeDialog('settingsDialog');
+ alert('Настройки сохранены.');
+};
+$('closeSettings').onclick=()=>closeDialog('settingsDialog');
+const requestAccountDelete=$('requestAccountDelete');if(requestAccountDelete)requestAccountDelete.onclick=()=>alert('Дархости нест кардани аккаунт ҳоло ба сервер пайваст нест. Барои пешгирии нестшавии тасодуфӣ, ин амал то омода шудани қисми серверӣ фаъол карда намешавад.');
+$('closePersonal').onclick=()=>closeDialog('personalDialog');
+$('personalForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!auth.currentUser){openAuth();return;}
+ let value=$('personalValue').value.trim();if(personalEditField==='name')value=value.replace(/\\s+/g,' ');
+ if(personalEditField==='name'&&value.length<2){$('personalMessage').textContent='Номро дуруст нависед.';$('personalMessage').hidden=false;return;}
+ if(personalEditField==='email'&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)){$('personalMessage').textContent='Email-ро дуруст ворид кунед.';$('personalMessage').hidden=false;return;}
+ const btn=$('savePersonal');btn.disabled=true;btn.textContent='Сабт мешавад...';
+ try{
+  if(personalEditField==='email'){
+   await auth.currentUser.updateEmail(value);
+   await auth.currentUser.sendEmailVerification();
+   await db.collection('userProfiles').doc(auth.currentUser.uid).set({email:value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   currentProfile={...(currentProfile||{}),email:value};
+  }else{
+   await db.collection('userProfiles').doc(auth.currentUser.uid).set({displayName:value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   currentProfile={...(currentProfile||{}),displayName:value};
+  }
+  closeDialog('personalDialog');render();alert('Маълумот сабт шуд.');
+ }catch(err){$('personalMessage').textContent='Хато ҳангоми сабт: '+(err.message||'');$('personalMessage').hidden=false;}
+ finally{btn.disabled=false;btn.textContent='Сохранить';}
+});
+
+function resetPhoneAuth(){confirmationResult=null;authStep='phone';$('authTitle').textContent='Воридшавӣ бо телефон';$('phoneField').hidden=false;$('otpField').hidden=true;$('authPhone').required=true;$('authOtp').required=false;$('authOtp').value='';$('changePhone').hidden=true;$('authSubmit').textContent='Ирсоли SMS-код';$('authMessage').textContent='Рақами телефонро бо рамзи кишвар ворид кунед. Барои Тоҷикистон: +992.';if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch(e){}recaptchaVerifier=null;}$('recaptcha-container').innerHTML='';}
+function openAuth(){resetPhoneAuth();showDialog('authDialog');}
+let adStep=0,adPhotoFiles=[];
+const adStepCount=8;
+function adValue(id){return $(id).value.trim();}
+function adPriceText(){return $('adNegotiable').checked||!adValue('adPrice')?'Нарх мувофиқа мешавад':Number(adValue('adPrice')).toLocaleString('tg-TJ')+' сомонӣ';}
+function adShowStep(next){
+ adStep=Math.max(0,Math.min(adStepCount-1,next));
+ document.querySelectorAll('.ad-step').forEach((el,i)=>el.hidden=i!==adStep);
+ $('adStepLabel').textContent='Қадами '+(adStep+1)+' аз '+adStepCount;
+ $('adStepPercent').textContent=Math.round((adStep+1)/adStepCount*100)+'%';
+ $('adProgress').style.width=((adStep+1)/adStepCount*100)+'%';
+ $('adBack').hidden=adStep===0;
+ $('adNext').hidden=adStep===adStepCount-1;
+ $('adPublish').hidden=adStep!==adStepCount-1;
+ $('adWizardError').hidden=true;
+ if(adStep===6){$('adPhone').value=auth.currentUser?.phoneNumber||'';}
+ if(adStep===7)adBuildReview();
+}
+function adValidateStep(){
+ let message='';
+ if(adStep===0&&!adValue('adName'))message='Номи мол ё хизматро нависед.';
+ if(adStep===1&&!$('adNegotiable').checked&&(!adValue('adPrice')||Number(adValue('adPrice'))<0))message='Нархро нависед ё «Нарх мувофиқа мешавад»-ро интихоб кунед.';
+ if(adStep===2&&!adValue('adCategory'))message='Категорияро интихоб кунед.';
+ if(adStep===4&&!adValue('adCity'))message='Шаҳр ё ноҳияро нависед.';
+ if(adStep===6&&(!auth.currentUser?.phoneNumber||adValue('adPhone')!==auth.currentUser.phoneNumber))message='Рақами тасдиқшудаи аккаунти шумо ёфт нашуд. Лутфан аз нав бо телефон ворид шавед.';
+ if(message){$('adWizardError').textContent=message;$('adWizardError').hidden=false;return false;}return true;
+}
+function adBuildReview(){
+ const rows=[['Ном',adValue('adName')],['Нарх',adPriceText()],['Категория',adValue('adCategory')],['Суратҳо',adPhotoFiles.length?adPhotoFiles.length+' сурат':'Илова нашудааст'],['Шаҳр / ноҳия',adValue('adCity')],['Маълумоти иловагӣ',adValue('adDescription')||'Нест'],['Телефон',adValue('adPhone')]];
+ $('adReview').innerHTML=rows.map(([k,v])=>'<div class="review-row"><b>'+escapeHtml(k)+'</b><span>'+escapeHtml(v)+'</span></div>').join('');
+}
+function adResetWizard(){
+ $('adForm').reset();adStep=0;adPhotoFiles=[];$('adPhotoPreview').innerHTML='';$('adConsent').checked=false;$('adPublish').disabled=false;$('adPublish').textContent='Бале, фиристодан';adShowStep(0);
+}
+function openAd(){user=auth.currentUser||user;if(!user){postAfterLogin=true;openAuth();$('authMessage').textContent='Барои гузоштани эълон аввал бо рақами телефон ворид шавед.';return;}postAfterLogin=false;adResetWizard();showDialog('adDialog');}
+$('topPost').addEventListener('click',e=>{e.preventDefault();openAd();});$('navPost').addEventListener('click',e=>{e.preventDefault();openAd();});$('cancelAd').addEventListener('click',()=>{closeDialog('adDialog');adResetWizard();});
+$('accountBtn').onclick=()=>{if(user){if(confirm('Аз ҳисоб баромадан?'))auth.signOut();}else openAuth();};
+$('authClose').onclick=()=>{closeDialog('authDialog');resetPhoneAuth();profileAfterLogin=false;};
+$('changePhone').onclick=()=>resetPhoneAuth();
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authSubmit').disabled=true;try{
+ if(authStep==='phone'){
+  const phone=$('authPhone').value.replace(/[\s()-]/g,'');
+  if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error('Рақамро бо формати байналмилалӣ нависед, масалан +992900000000.');
+  auth.languageCode='ru';
+  if(!recaptchaVerifier)recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal'});
+  confirmationResult=await auth.signInWithPhoneNumber(phone,recaptchaVerifier);
+  authStep='otp';$('phoneField').hidden=true;$('otpField').hidden=false;$('authOtp').required=true;$('changePhone').hidden=false;$('authSubmit').textContent='Тасдиқи код';$('authTitle').textContent='SMS-кодро ворид кунед';$('authMessage').textContent='Рамзи 6-рақама ба рақами '+phone+' фиристода шуд.';
+  $('authOtp').focus();
+ }else{
+  const code=$('authOtp').value.trim();
+  if(!/^\d{6}$/.test(code))throw new Error('SMS-коди 6-рақамаро дуруст ворид кунед.');
+  const credential=await confirmationResult.confirm(code);user=credential.user;closeDialog('authDialog');resetPhoneAuth();if(postAfterLogin){postAfterLogin=false;showDialog('adDialog');}
+ }
+ }catch(err){$('authMessage').textContent=err.code==='auth/invalid-phone-number'?'Рақами телефон нодуруст аст.':err.code==='auth/too-many-requests'?'Кӯшишҳо зиёд шуданд. Баъдтар такрор кунед.':err.code==='auth/operation-not-allowed'?'Воридшавӣ бо телефон ҳоло дар Firebase фаъол нест.':'Хато: '+(err.message||'Кӯшишро такрор кунед.');if(authStep==='phone'&&recaptchaVerifier){try{await recaptchaVerifier.render();}catch(e){}}}finally{$('authSubmit').disabled=false;}});
+$('adNext').addEventListener('click',()=>{if(adValidateStep())adShowStep(adStep+1);});
+$('adBack').addEventListener('click',()=>adShowStep(adStep-1));
+$('adPhotos').addEventListener('change',e=>{adPhotoFiles=Array.from(e.target.files||[]).slice(0,5);$('adPhotoPreview').innerHTML='';adPhotoFiles.forEach(file=>{const img=document.createElement('img');img.alt='Пешнамоиши сурат';img.src=URL.createObjectURL(file);$('adPhotoPreview').appendChild(img);});if((e.target.files||[]).length>5){$('adWizardError').textContent='То 5 сурат интихоб кунед.';$('adWizardError').hidden=false;}});
+$('adNegotiable').addEventListener('change',()=>{$('adPrice').disabled=$('adNegotiable').checked;if($('adNegotiable').checked)$('adPrice').value='';});
+$('adForm').addEventListener('submit',async e=>{e.preventDefault();if(adStep!==adStepCount-1)return;if(!user){openAuth();return;}if(!$('adConsent').checked){$('adWizardError').textContent='Барои фиристодан, дурустии маълумотро тасдиқ кунед.';$('adWizardError').hidden=false;return;}if(!adValidateStep()&&adStep!==7)return;
+ const btn=$('adPublish');btn.disabled=true;btn.textContent='Фиристода мешавад...';
+ try{
+  const imageUrls=[];
+  for(let i=0;i<adPhotoFiles.length;i++){const file=adPhotoFiles[i];const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const ref=storage.ref('listings/'+user.uid+'/'+Date.now()+'_'+i+'_'+safeName);const snap=await ref.put(file);imageUrls.push(await snap.ref.getDownloadURL());}
+  const cat=adValue('adCategory');
+  const ad={name:adValue('adName'),price:$('adNegotiable').checked?0:Number(adValue('adPrice'))||0,priceNegotiable:$('adNegotiable').checked,category:cat,city:adValue('adCity'),phone:auth.currentUser.phoneNumber,description:adValue('adDescription'),imageUrls,imageUrl:imageUrls[0]||'',ownerUid:user.uid,status:'pending',created:Date.now()};
+  await db.collection('listings').add(ad);closeDialog('adDialog');adResetWizard();view='mine';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='mine'));await refreshAds();alert('Эълон қабул шуд. Пас аз санҷиши мудир нашр мешавад.');
+ }catch(err){$('adWizardError').textContent='Эълон нигоҳ дошта нашуд: '+(err.message||'Хатои номаълум')+'. Агар сурат илова кардед, иҷозати Firebase Storage-ро низ санҷидан лозим аст.';$('adWizardError').hidden=false;btn.disabled=false;btn.textContent='Бале, фиристодан';}
+});
+$('search').addEventListener('input',()=>{$('filterSearch').value=$('search').value;render();});$('filterSearch').addEventListener('input',()=>{$('search').value=$('filterSearch').value;render();});$('menuBtn').onclick=()=>{$('categories').scrollIntoView({behavior:'smooth',block:'start'});};$('accountBtn').onclick=()=>{view='favorites';category='Все';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='favorites'));render();};$('noticeBtn').onclick=()=>alert('Огоҳиномаҳои нав ҳоло нестанд.');$('moreBtn').onclick=()=>{$('recentHeader').scrollIntoView({behavior:'smooth',block:'center'});};function openFilterPage(){
+ $('filterMin').value=filterMin;$('filterMax').value=filterMax;$('filterRegion').value=filterRegion;$('filterSearch').value=$('search').value;const cur=localStorage.getItem('bozor_currency')||'TJS';$('filterCurrency').textContent=({TJS:'Сомонӣ (TJS)',USD:'Доллар (USD)',RUB:'Рубл (RUB)'})[cur]||'Сомонӣ (TJS)';
+ $('filterPage').hidden=false;document.body.style.overflow='hidden';window.scrollTo(0,0);
+}
+function closeFilterPage(){$('filterPage').hidden=true;document.body.style.overflow='';}
+$('filterBtn').onclick=openFilterPage;
+$('filterBack').onclick=closeFilterPage;
+$('filterAccept').onclick=()=>{
+ const min=$('filterMin').value.trim(),max=$('filterMax').value.trim();
+ if(min&&max&&Number(min)>Number(max)){alert('Нархи «Аз» набояд аз нархи «То» зиёд бошад.');return;}
+ filterMin=min;filterMax=max;filterRegion=$('filterRegion').value;
+ category='Все';view='all';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='all'));
+ closeFilterPage();render();window.scrollTo({top:0,behavior:'smooth'});
+};$('allAdsBtn').onclick=()=>{view='all';category='Все';document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.cat==='Все'));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='all'));render();};
+
+let returnToAllCategories=false;
+function openAllCategoriesPage(){ $('allCategoriesPage').hidden=false;document.body.style.overflow='hidden';window.scrollTo(0,0); }
+function closeAllCategoriesPage(){ $('allCategoriesPage').hidden=true;document.body.style.overflow=''; }
+$('allCategoriesBtn').addEventListener('click',openAllCategoriesPage);
+$('allCategoriesBack').addEventListener('click',closeAllCategoriesPage);
+$('allCategoriesList').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;returnToAllCategories=true;category=b.dataset.cat;closeAllCategoriesPage();document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.cat===category));if(category==='Недвижимость'){openRealEstatePage();return;}if(category==='Транспорт'){openVehiclePage();return;}render();window.scrollTo(0,0);});
+$('toggleCategories').addEventListener('click',()=>{const expanded=$('toggleCategories').getAttribute('aria-expanded')==='true';$('categories').querySelectorAll('.cat[hidden]').forEach(x=>x.hidden=expanded);$('toggleCategories').setAttribute('aria-expanded',String(!expanded));$('toggleCategories').innerHTML=expanded?'<span class="grid-icon">▦</span>Все категории':'<span class="grid-icon">▦</span>Скрыть категории';});
+function openRealEstatePage(){ $('realEstatePage').hidden=false; $('vehiclePage').hidden=true; document.body.style.overflow='hidden'; window.scrollTo(0,0); }
+function closeRealEstatePage(){ $('realEstatePage').hidden=true; if(returnToAllCategories){openAllCategoriesPage();}else{document.body.style.overflow='';} }
+$('realEstateBack').addEventListener('click',closeRealEstatePage);
+function openVehiclePage(){ $('vehiclePage').hidden=false; $('realEstatePage').hidden=true; document.body.style.overflow='hidden'; window.scrollTo(0,0); }
+$('vehicleBack').addEventListener('click',()=>{ $('vehiclePage').hidden=true; if(returnToAllCategories){openAllCategoriesPage();}else{document.body.style.overflow='';} });
+$('openPartsPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('partsPage').hidden=false; window.scrollTo(0,0); });
+$('partsBack').addEventListener('click',()=>{ $('partsPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
+$('openCarMakesPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('carMakesPage').hidden=false; window.scrollTo(0,0); });
+$('carMakesBack').addEventListener('click',()=>{ $('carMakesPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
+$('openMotoPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('motoPage').hidden=false; window.scrollTo(0,0); });
+$('motoBack').addEventListener('click',()=>{ $('motoPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
+$('openCommercialPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('commercialPage').hidden=false; window.scrollTo(0,0); });
+$('commercialBack').addEventListener('click',()=>{ $('commercialPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
+$('openOtherTransportPage').addEventListener('click',()=>{ $('vehiclePage').hidden=true; $('otherTransportPage').hidden=false; window.scrollTo(0,0); });
+$('otherTransportBack').addEventListener('click',()=>{ $('otherTransportPage').hidden=true; $('vehiclePage').hidden=false; window.scrollTo(0,0); });
+function chooseCategory(b){returnToAllCategories=false;category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));if(category==='Недвижимость'){openRealEstatePage();return;}if(category==='Транспорт'){openVehiclePage();return;}render();}
+$('categories').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;chooseCategory(b);});
+$('stories').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;if(category==='Недвижимость'){openRealEstatePage();return;}if(category==='Транспорт'){openVehiclePage();return;}render();$('categories').scrollIntoView({behavior:'smooth',block:'start'});});
+document.querySelector('nav').addEventListener('click',e=>{let b=e.target.closest('[data-view]');if(!b)return;view=b.dataset.view;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render();window.scrollTo({top:0,behavior:'smooth'});});
+function updateQuickMenuUser(){ const nameEl=$('quickMenuUserName'),phoneEl=$('quickMenuUserPhone'); if(nameEl)nameEl.textContent=currentProfile?.displayName||''; if(phoneEl)phoneEl.textContent=auth.currentUser?.phoneNumber||user?.phoneNumber||''; }
+$('profileMenuToggle').onclick=()=>{const menu=$('profileQuickMenu');if(!menu)return;const opening=menu.hidden;if(opening&&typeof updateQuickMenuUser==='function')updateQuickMenuUser();menu.hidden=!opening;$('profileMenuToggle').setAttribute('aria-expanded',String(opening));};
+$('openProfileFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');view='profile';render();window.scrollTo({top:0,behavior:'smooth'});});
+const closeQuickMenu=()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');};
+$('openSettingsFromMenu').addEventListener('click',()=>{closeQuickMenu();openSettings();});
+$('openPaymentsFromMenu').addEventListener('click',()=>{closeQuickMenu();view='profile';render();$('profileWallet').click();window.scrollTo({top:0,behavior:'smooth'});});
+$('openFaqFromMenu').addEventListener('click',()=>{closeQuickMenu();$('faqPage').hidden=false;});
+$('closeFaqPage').addEventListener('click',()=>{$('faqPage').hidden=true;});
+$('openAboutFromMenu').addEventListener('click',()=>{closeQuickMenu();$('aboutAppPage').hidden=false;});
+$('closeAboutApp').addEventListener('click',()=>{$('aboutAppPage').hidden=true;});
+$('logoutFromMenu').addEventListener('click',()=>{closeQuickMenu();showDialog('logoutConfirmDialog');});
+$('cancelLogout').addEventListener('click',()=>closeDialog('logoutConfirmDialog'));
+$('acceptLogout').addEventListener('click',async()=>{closeDialog('logoutConfirmDialog');try{await auth.signOut();}catch(e){alert('Не удалось выйти из аккаунта. Попробуйте ещё раз.');}});
+
+document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');}});
+$('cards').addEventListener('click',e=>{let f=e.target.closest('[data-fav]');if(f){let id=f.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];localStorage.setItem('bozor_favorites',JSON.stringify(favorites));render();return;}let d=e.target.closest('[data-detail]');if(d){let a=[...ads,...mine,...seed].find(x=>x.id===d.dataset.detail);if(!a)return;$('detailBody').innerHTML='<h2>'+escapeHtml(a.name)+'</h2><p><b>'+money(a.price)+'</b></p><p>📍 '+escapeHtml(a.city)+' · '+escapeHtml(normalizeCategory(a.category))+'</p><p>'+escapeHtml(a.description||'Маълумоти иловагӣ нест')+'</p>'+(a.phone?'<p>☎️ <a href="tel:'+escapeHtml(a.phone)+'">'+escapeHtml(a.phone)+'</a></p>':'')+'<div class="actions"><button class="primary" id="closeDetail" >Закрыть</button></div>';showDialog('detailDialog');$('closeDetail').onclick=()=>closeDialog('detailDialog');}});
+async function ensureDisplayName(u){
+ currentProfile=null;
+ if(!u)return false;
+ try{
+  const ref=db.collection('userProfiles').doc(u.uid);
+  const snap=await ref.get();
+  if(snap.exists&&String(snap.data().displayName||'').trim().length>=2){currentProfile=snap.data();return true;}
+  $('displayName').value=snap.exists?(snap.data().displayName||''):'';
+  $('nameError').hidden=true;
+  showDialog('nameDialog');
+  return false;
+ }catch(err){
+  console.error('Хатои хондани профил:',err);
+  alert('Профил бор нашуд. Лутфан интернет ва иҷозатҳои Firebase-ро санҷед.');
+  return false;
+ }
+}
+$('nameForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const name=$('displayName').value.trim().replace(/\s+/g,' ');
+ if(name.length<2){$('nameError').textContent='Ному насабро дуруст нависед.';$('nameError').hidden=false;return;}
+ const btn=$('saveDisplayName');btn.disabled=true;btn.textContent='Сабт мешавад...';
+ try{
+  const ref=db.collection('userProfiles').doc(auth.currentUser.uid);
+  await ref.set({displayName:name,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  currentProfile={displayName:name};
+  if(profileAfterLogin){view='profile';profileAfterLogin=false;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='profile'));}
+  closeDialog('nameDialog');
+  $('accountBtn').textContent=name;
+  render();
+  if(postAfterLogin){postAfterLogin=false;adResetWizard();showDialog('adDialog');}
+ }catch(err){$('nameError').textContent='Ном сабт нашуд: '+err.message;$('nameError').hidden=false;}
+ finally{btn.disabled=false;btn.textContent='Сабт кардан ва идома';}
+});
+auth.onAuthStateChanged(async u=>{
+ user=u;currentProfile=null;
+ if(!u){profileAfterLogin=false;if(view==='profile'){view='all';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='all'));}}
+ $('accountBtn').textContent=u?'Ҳисоб':'Воридшавӣ';
+ if(u){
+  const hasName=await ensureDisplayName(u);
+  if(hasName){$('accountBtn').textContent=currentProfile.displayName;if(profileAfterLogin){profileAfterLogin=false;view='profile';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='profile'));}if(postAfterLogin){postAfterLogin=false;adResetWizard();showDialog('adDialog');}}
+ }else if(postAfterLogin){openAuth();}
+ updateQuickMenuUser();
+ await refreshAds();
+ await loadStories();
+});
+</script>
+</body></html>
