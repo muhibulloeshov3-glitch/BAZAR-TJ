@@ -445,6 +445,29 @@ body.profile-view-active #profileMenuToggle svg path{stroke:#111111!important}
 .payment-provider i{font-style:normal;font-size:22px;color:#9aa6b8}
 .payment-provider.selected i{color:#0759df}
 
+
+/* Profile screen: black hamburger on the right and a clearly visible Back button on the left. */
+body.profile-view-active #profileMenuToggle,
+body:has(#accountSectionsPage:not([hidden])) #profileMenuToggle{
+  right:16px!important;left:auto!important;
+  background:#fff!important;color:#111!important;
+}
+body.profile-view-active #profileMenuToggle svg path{
+  stroke:#111!important;stroke-width:2.8!important;
+}
+body.profile-view-active .profile-screen-head{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  min-height:48px!important;margin:0 0 6px!important;padding:0!important;
+}
+body.profile-view-active .profile-screen-back{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  width:42px!important;height:42px!important;min-width:42px!important;
+  align-items:center!important;justify-content:center!important;
+  background:#fff!important;color:#111!important;border:1px solid #dce5f2!important;
+  border-radius:11px!important;font-size:32px!important;line-height:1!important;
+  box-shadow:0 2px 8px #172b4d18!important;position:relative!important;z-index:10!important;
+}
+
 </style>
 </head>
 <body>
