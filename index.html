@@ -765,7 +765,7 @@ function render(){
   $('profilePersonal').onclick=()=>openPersonal();
   $('profileSupport').onclick=()=>alert('Служба поддержки скоро будет доступна.');
   $('profileSettings').onclick=()=>openSettings();
-  $('profileLogout').onclick=()=>{if(user&&confirm('Аз ҳисоб баромадан?'))auth.signOut();else if(!user)openAuth();};
+  $('profileLogout').onclick=()=>{showDialog('logoutConfirmDialog');};
   return;
  }
  let list=source.filter(a=>(q||category==='Все'||normalizeCategory(a.category)===normalizeCategory(category))&&(!filterMin||Number(a.price||0)>=Number(filterMin))&&(!filterMax||Number(a.price||0)<=Number(filterMax))&&(!filterRegion||String(a.city||'').toLowerCase().includes(filterRegion.toLowerCase()))&&(view!=='favorites'||favorites.includes(a.id))&&(view!=='mine'||(!a.demo&&user&&a.ownerUid===user.uid))&&(a.name+' '+a.city+' '+normalizeCategory(a.category)+' '+(a.description||'')).toLowerCase().includes(q));
@@ -1020,7 +1020,7 @@ $('openSettingsFromMenu').addEventListener('click',()=>{closeQuickMenu();openSet
 $('openPaymentsFromMenu').addEventListener('click',()=>{closeQuickMenu();view='profile';render();$('profileWallet').click();window.scrollTo({top:0,behavior:'smooth'});});
 $('openFaqFromMenu').addEventListener('click',()=>{closeQuickMenu();alert('FAQ — Саволҳои маъмул. Маълумот ба зудӣ илова мешавад.');});
 $('openAboutFromMenu').addEventListener('click',()=>{closeQuickMenu();alert('BOZOR TJ — платформаи эълонҳои Тоҷикистон.');});
-$('logoutFromMenu').addEventListener('click',()=>{closeQuickMenu();if(auth.currentUser||user)showDialog('logoutConfirmDialog');else openAuth();});
+$('logoutFromMenu').addEventListener('click',()=>{closeQuickMenu();showDialog('logoutConfirmDialog');});
 $('cancelLogout').addEventListener('click',()=>closeDialog('logoutConfirmDialog'));
 $('acceptLogout').addEventListener('click',async()=>{closeDialog('logoutConfirmDialog');try{await auth.signOut();}catch(e){alert('Не удалось выйти из аккаунта. Попробуйте ещё раз.');}});
 
