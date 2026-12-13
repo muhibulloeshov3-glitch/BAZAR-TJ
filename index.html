@@ -329,6 +329,18 @@ nav b{font-size:26px}
 /* Restore the Настройка menu tile to its original pale-blue color */
 .profile-quick-menu #openSettingsFromMenu{background:#f3f7ff!important}
 
+
+/* Logout confirmation dialog */
+#logoutConfirmDialog{width:calc(100% - 36px);max-width:390px;border-radius:22px;background:#fff;color:#14213d;overflow:hidden;padding:0}
+#logoutConfirmDialog::backdrop{background:rgba(8,18,38,.58);backdrop-filter:blur(3px)}
+.logout-confirm-card{padding:25px 20px 18px;text-align:center}
+.logout-confirm-icon{width:62px;height:62px;margin:0 auto 15px;border-radius:19px;display:grid;place-items:center;background:#fff0f0;color:#d71920;font-size:30px}
+.logout-confirm-card h2{margin:0 0 9px;font-size:21px;color:#17233f}
+.logout-confirm-card p{margin:0;color:#74809a;font-size:14px;line-height:1.5}
+.logout-confirm-actions{display:flex;gap:10px;padding:15px 18px max(18px,env(safe-area-inset-bottom));border-top:1px solid #edf0f5;background:#fff}
+.logout-confirm-actions button{flex:1;min-height:47px;border:0;border-radius:13px;font-size:15px;font-weight:800}
+#cancelLogout{background:#eef3fb;color:#263956}
+#acceptLogout{background:#d71920;color:#fff;box-shadow:0 4px 10px #d7192030}
 </style>
 </head>
 <body>
@@ -607,7 +619,8 @@ nav b{font-size:26px}
 <section class="ad-step" data-step="7" hidden><h2 >Проверка объявления</h2><p class="wizard-help" >Внимательно проверьте данные. Если есть ошибка, вернитесь на предыдущий шаг.</p><div class="review-list" id="adReview"></div><label class="wizard-consent"><input id="adConsent" type="checkbox"> Бале, ман маълумоти воридкардаамро тасдиқ мекунам ва розӣ ҳастам, ки эълон барои санҷиш фиристода шавад.</label></section>
 <div class="wizard-error" id="adWizardError" role="alert" hidden></div>
 <div class="wizard-actions"><button type="button" class="secondary" id="adBack" hidden>← Қафо</button><button type="button" class="primary" id="adNext">Далее →</button><button type="submit" class="primary" id="adPublish" hidden >Отправить</button></div>
-</form></dialog><dialog id="authDialog"><form class="modal" id="authForm"><h2 id="authTitle" >Вход по номеру телефона</h2><div class="field" id="phoneField"><label for="authPhone" >Номер телефона</label><input id="authPhone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+992 900 00 00 00"></div><div id="recaptcha-container"></div><div class="field" id="otpField" hidden><label for="authOtp" >6-значный SMS-код</label><input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div><p class="notice" id="authMessage" >Введите номер телефона с кодом страны. Для Таджикистана: +992.</p><div class="actions"><button type="button" class="secondary" id="changePhone" hidden >Изменить номер</button><button class="primary" id="authSubmit" type="submit" >Отправить SMS-код</button></div><div class="actions"><button type="button" class="secondary" id="authClose" >Закрыть</button></div></form></dialog>
+</form></dialog><dialog id="logoutConfirmDialog" aria-labelledby="logoutConfirmTitle"><div class="logout-confirm-card"><div class="logout-confirm-icon">⇥</div><h2 id="logoutConfirmTitle">Выйти из аккаунта?</h2><p>Вы действительно хотите выйти из своего аккаунта BOZOR TJ?</p></div><div class="logout-confirm-actions"><button type="button" id="cancelLogout">Назад</button><button type="button" id="acceptLogout">Принять</button></div></dialog>
+<dialog id="authDialog"><form class="modal" id="authForm"><h2 id="authTitle" >Вход по номеру телефона</h2><div class="field" id="phoneField"><label for="authPhone" >Номер телефона</label><input id="authPhone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+992 900 00 00 00"></div><div id="recaptcha-container"></div><div class="field" id="otpField" hidden><label for="authOtp" >6-значный SMS-код</label><input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div><p class="notice" id="authMessage" >Введите номер телефона с кодом страны. Для Таджикистана: +992.</p><div class="actions"><button type="button" class="secondary" id="changePhone" hidden >Изменить номер</button><button class="primary" id="authSubmit" type="submit" >Отправить SMS-код</button></div><div class="actions"><button type="button" class="secondary" id="authClose" >Закрыть</button></div></form></dialog>
 <dialog id="nameDialog"><form class="modal" id="nameForm"><h2 >Добро пожаловать в BOZOR TJ!</h2><p class="wizard-help">Барои анҷом додани сабти ном ном ва насабатонро нависед. Ин ном дар чат ба дигар истифодабарандагон нишон дода мешавад.</p><div class="field"><label for="displayName" >Имя и фамилия</label><input id="displayName" type="text" required minlength="2" maxlength="60" autocomplete="name" placeholder="Масалан, Муҳаммад Раҳимов"></div><p class="notice">Рақами телефони шумо махфӣ мемонад ва дар чат нишон дода намешавад.</p><div class="actions"><button class="primary" id="saveDisplayName" type="submit" >Сохранить и продолжить</button></div><p id="nameError" class="notice" hidden></p></form></dialog>
 
 <dialog id="personalDialog"><form class="modal" id="personalForm">
@@ -1007,7 +1020,9 @@ $('openSettingsFromMenu').addEventListener('click',()=>{closeQuickMenu();openSet
 $('openPaymentsFromMenu').addEventListener('click',()=>{closeQuickMenu();view='profile';render();$('profileWallet').click();window.scrollTo({top:0,behavior:'smooth'});});
 $('openFaqFromMenu').addEventListener('click',()=>{closeQuickMenu();alert('FAQ — Саволҳои маъмул. Маълумот ба зудӣ илова мешавад.');});
 $('openAboutFromMenu').addEventListener('click',()=>{closeQuickMenu();alert('BOZOR TJ — платформаи эълонҳои Тоҷикистон.');});
-$('logoutFromMenu').addEventListener('click',()=>{closeQuickMenu();if(user&&confirm('Аз ҳисоб баромадан?'))auth.signOut();else if(!user)openAuth();});
+$('logoutFromMenu').addEventListener('click',()=>{closeQuickMenu();if(auth.currentUser||user)showDialog('logoutConfirmDialog');else openAuth();});
+$('cancelLogout').addEventListener('click',()=>closeDialog('logoutConfirmDialog'));
+$('acceptLogout').addEventListener('click',async()=>{closeDialog('logoutConfirmDialog');try{await auth.signOut();}catch(e){alert('Не удалось выйти из аккаунта. Попробуйте ещё раз.');}});
 
 document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');}});
 $('cards').addEventListener('click',e=>{let f=e.target.closest('[data-fav]');if(f){let id=f.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];localStorage.setItem('bozor_favorites',JSON.stringify(favorites));render();return;}let d=e.target.closest('[data-detail]');if(d){let a=[...ads,...mine,...seed].find(x=>x.id===d.dataset.detail);if(!a)return;$('detailBody').innerHTML='<h2>'+escapeHtml(a.name)+'</h2><p><b>'+money(a.price)+'</b></p><p>📍 '+escapeHtml(a.city)+' · '+escapeHtml(normalizeCategory(a.category))+'</p><p>'+escapeHtml(a.description||'Маълумоти иловагӣ нест')+'</p>'+(a.phone?'<p>☎️ <a href="tel:'+escapeHtml(a.phone)+'">'+escapeHtml(a.phone)+'</a></p>':'')+'<div class="actions"><button class="primary" id="closeDetail" >Закрыть</button></div>';showDialog('detailDialog');$('closeDetail').onclick=()=>closeDialog('detailDialog');}});
