@@ -468,6 +468,29 @@ body.profile-view-active .profile-screen-back{
   box-shadow:0 2px 8px #172b4d18!important;position:relative!important;z-index:10!important;
 }
 
+
+/* FORCE hamburger bars to black in every state, including profile page. */
+#profileMenuToggle,
+#profileMenuToggle.profile-menu-toggle{
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+}
+#profileMenuToggle svg,
+#profileMenuToggle svg path{
+  color:#000!important;
+  stroke:#000!important;
+}
+#profileMenuToggle svg path{
+  stroke:#000!important;
+  fill:none!important;
+}
+body.profile-view-active #profileMenuToggle{
+  position:fixed!important;right:16px!important;left:auto!important;
+  top:12px!important;transform:none!important;background:#fff!important;
+  color:#000!important;z-index:10050!important;
+}
+body.profile-view-active #profileMenuToggle svg path{stroke:#000!important}
+
 </style>
 </head>
 <body>
