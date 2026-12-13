@@ -740,8 +740,22 @@ nav b{font-size:26px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyAhwIC2PmfBaFABKZEw6fzjGaltvFV5JxY",authDomain:"bozor-tj-113bd.firebaseapp.com",projectId:"bozor-tj-113bd",storageBucket:"bozor-tj-113bd.firebasestorage.app",messagingSenderId:"37878350722",appId:"1:37878350722:web:245275ffe1028d8dfcc59b",measurementId:"G-WZF0YQWG7N"};
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.firestore(), storage=firebase.storage();
+// Пешнамоиши GitHub баъзан скриптҳои Firebase-ро бор намекунад.
+// Дар ин ҳолат интерфейс ва тугмаҳои маҳаллӣ бояд фаъол монанд.
+let firebaseReady=false,auth,db,storage;
+try{
+ if(!window.firebase)throw new Error('Firebase SDK бор нашуд');
+ if(!window.firebase.apps||!window.firebase.apps.length)window.firebase.initializeApp(firebaseConfig);
+ auth=window.firebase.auth();db=window.firebase.firestore();storage=window.firebase.storage();
+ firebaseReady=true;
+}catch(firebaseInitError){
+ console.warn('BOZOR TJ: Firebase дастнорас аст; интерфейс дар ҳолати маҳаллӣ фаъол мешавад.',firebaseInitError);
+ const unavailable=()=>Promise.reject(new Error('Пайвастшавӣ ба Firebase дастнорас аст. Саҳифаро аз нав кушоед.'));
+ const query={where(){return this;},orderBy(){return this;},get:unavailable};
+ db={collection(){return Object.assign({},query,{doc(){return {get:unavailable,set:unavailable,delete:unavailable};}});}};
+ storage={ref(){return {put:unavailable,getDownloadURL:unavailable};}};
+ auth={currentUser:null,languageCode:'ru',onAuthStateChanged(callback){callback(null);},signOut:unavailable,signInWithPhoneNumber:unavailable};
+}
 const seed=[
 {id:'demo1',name:'Хона барои фурӯш',price:0,category:'Недвижимость',city:'Душанбе',phone:'',description:'Намунаи намоишӣ',emoji:'🏡',demo:true,created:4},
 {id:'demo2',name:'Автомобил барои фурӯш',price:0,category:'Транспорт',city:'Ҳисор',phone:'',description:'Намунаи намоишӣ',emoji:'🚘',demo:true,created:3},
