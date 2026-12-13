@@ -610,14 +610,6 @@ nav b{font-size:26px}
 </form></dialog><dialog id="authDialog"><form class="modal" id="authForm"><h2 id="authTitle" >Вход по номеру телефона</h2><div class="field" id="phoneField"><label for="authPhone" >Номер телефона</label><input id="authPhone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+992 900 00 00 00"></div><div id="recaptcha-container"></div><div class="field" id="otpField" hidden><label for="authOtp" >6-значный SMS-код</label><input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div><p class="notice" id="authMessage" >Введите номер телефона с кодом страны. Для Таджикистана: +992.</p><div class="actions"><button type="button" class="secondary" id="changePhone" hidden >Изменить номер</button><button class="primary" id="authSubmit" type="submit" >Отправить SMS-код</button></div><div class="actions"><button type="button" class="secondary" id="authClose" >Закрыть</button></div></form></dialog>
 <dialog id="nameDialog"><form class="modal" id="nameForm"><h2 >Добро пожаловать в BOZOR TJ!</h2><p class="wizard-help">Барои анҷом додани сабти ном ном ва насабатонро нависед. Ин ном дар чат ба дигар истифодабарандагон нишон дода мешавад.</p><div class="field"><label for="displayName" >Имя и фамилия</label><input id="displayName" type="text" required minlength="2" maxlength="60" autocomplete="name" placeholder="Масалан, Муҳаммад Раҳимов"></div><p class="notice">Рақами телефони шумо махфӣ мемонад ва дар чат нишон дода намешавад.</p><div class="actions"><button class="primary" id="saveDisplayName" type="submit" >Сохранить и продолжить</button></div><p id="nameError" class="notice" hidden></p></form></dialog>
 
-<dialog id="settingsDialog" class="settings-page"><div class="settings-shell">
-<div class="settings-head"><button type="button" id="closeSettings" class="settings-back" aria-label="Бозгашт">‹</button><div><h2>Танзимот</h2><p>Идоракунии барнома</p></div></div>
-<section class="settings-group"><div class="settings-label" >ЯЗЫК</div><div class="settings-row"><span class="settings-symbol">文</span><div class="settings-copy"><b >Язык приложения</b><small >Выберите язык приложения</small></div><select id="appLanguage"><option value="ru">Русский</option></select></div></section>
-<section class="settings-group"><div class="settings-label" >ВАЛЮТА</div><div class="settings-row"><span class="settings-symbol">$</span><div class="settings-copy"><b >Отображаемая валюта</b><small >В какой валюте показывать цены</small></div><select id="appCurrency"><option value="TJS">Сомонӣ (TJS)</option><option value="USD">Доллар (USD)</option><option value="RUB">Рубл (RUB)</option></select></div></section>
-<section class="settings-group"><div class="settings-label" >ВНЕШНИЙ ВИД</div><div class="settings-row"><span class="settings-symbol">◐</span><div class="settings-copy"><b >Внешний вид</b><small >Выберите цвет приложения</small></div><select id="appTheme"><option value="dark" >Тёмная</option><option value="light" >Светлая</option></select></div></section>
-<div class="settings-footer"><button type="button" class="settings-save" id="saveSettings" >Сохранить</button></div>
-
-</div></dialog>
 <dialog id="personalDialog"><form class="modal" id="personalForm">
 <h2>Маълумоти шахсӣ</h2>
 <div class="field"><label for="personalName" >Имя и фамилия</label><input id="personalName" type="text" minlength="2" maxlength="60" required></div>
@@ -876,11 +868,6 @@ $('saveSettings').onclick=()=>{
  alert('Настройки сохранены.');
 };
 $('closeSettings').onclick=()=>closeDialog('settingsDialog');
-$('openSettingsFromMenu').addEventListener('click',()=>{ $('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');openSettings(); });
-$('openPaymentsFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');view='profile';render();setTimeout(()=>{const d=$('walletDetails');if(d){d.hidden=false;d.scrollIntoView({behavior:'smooth',block:'center'});}},0);});
-$('openFaqFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');alert('FAQ — Саволу ҷавобҳо. Қисми саволу ҷавобҳо ба зудӣ дастрас мешавад.');});
-$('openAboutFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');alert('BOZOR TJ — платформаи эълонҳои хариду фурӯш ва хизматрасонӣ.');});
-$('logoutFromMenu').addEventListener('click',()=>{$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');if(user&&confirm('Аз ҳисоб баромадан?'))auth.signOut();else if(!user)openAuth();});
 $('requestAccountDelete').onclick=()=>alert('Дархости нест кардани аккаунт ҳоло ба сервер пайваст нест. Барои пешгирии нестшавии тасодуфӣ, ин амал то омода шудани қисми серверӣ фаъол карда намешавад.');
 $('closePersonal').onclick=()=>closeDialog('personalDialog');
 $('personalForm').addEventListener('submit',async e=>{
