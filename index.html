@@ -1015,7 +1015,7 @@ $('closeAccountSections').onclick=()=>{$('accountSectionsPage').hidden=true;retu
 document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const menu=$('profileQuickMenu'),toggle=$('profileMenuToggle');if(menu)menu.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false');}});
 
  function openMyActiveAds(){
-  const own=(mine||[]).filter(a=>!a.demo&&user&&a.ownerUid===user.uid).sort((a,b)=>(b.created||0)-(a.created||0));
+  const own=(mine||[]).filter(a=>!a.demo&&user&&a.ownerUid===user.uid&&!a.ownerHidden).sort((a,b)=>(b.created||0)-(a.created||0));
   const demos=[
    {id:'demo-iphone-13',name:'iPhone 13 Pro 256GB',price:4500,city:'Душанбе',status:'approved',views:1250,imageUrl:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=85',demo:true},
    {id:'demo-toyota-camry',name:'Toyota Camry 2020',price:165000,city:'Душанбе',status:'approved',views:860,imageUrl:'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=700&q=85',demo:true}
@@ -1039,8 +1039,28 @@ document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const
   if(manage){
    const card=manage.closest('.my-ad-card');
    if(manage.dataset.adManage==='delete'){
-    if(manage.dataset.demo==='1'){card?.remove();const remaining=$('myAdsGrid').querySelectorAll('.my-ad-card').length;$('myAdsCount').textContent=remaining+' объявления · примеры для проверки';}
-    else{alert('Удаление объявления будет доступно после подключения действия в аккаунте.');}
+    if(!confirm('Эълон аз саҳифаи шумо пинҳон карда шавад? Он ба бахши удалённых админ панел мегузарад.'))return;
+    if(manage.dataset.demo==='1'){
+     card?.remove();
+     const remaining=$('myAdsGrid').querySelectorAll('.my-ad-card').length;
+     $('myAdsCount').textContent=remaining+' объявления';
+    }else{
+     try{
+      await db.collection('listings').doc(card?.dataset.detail).update({
+       ownerHidden:true,
+       ownerDeletedAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      card?.remove();
+      mine=(mine||[]).map(a=>a.id===card?.dataset.detail?{...a,ownerHidden:true}:a);
+      ads=(ads||[]).filter(a=>a.id!==card?.dataset.detail);
+      const remaining=$('myAdsGrid').querySelectorAll('.my-ad-card').length;
+      $('myAdsCount').textContent=remaining+' объявлений';
+      document.querySelector('.account-tile-ads .account-tile-count').textContent=String(remaining);
+      render();
+     }catch(err){
+      alert('Эълон пинҳон карда нашуд: '+err.message+'\nҚоидаҳои нави Firestore-ро низ нашр кардан лозим аст.');
+     }
+    }
    }else{
     alert(manage.dataset.demo==='1'?'Это демонстрационное объявление. Редактирование будет доступно для опубликованных объявлений.':'Откройте управление объявлением для его редактирования.');
    }
@@ -1160,7 +1180,7 @@ function render(){
 async function refreshAds(){
  try{
   const pub=await db.collection('listings').where('status','==','approved').get();
-  ads=pub.docs.map(d=>({id:d.id,...d.data()}));
+  ads=pub.docs.map(d=>({id:d.id,...d.data()})).filter(a=>!a.ownerHidden);
   mine=[];
   if(user){const own=await db.collection('listings').where('ownerUid','==',user.uid).get();mine=own.docs.map(d=>({id:d.id,...d.data()}));}
  }catch(e){
