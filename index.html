@@ -1043,7 +1043,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const
  document.querySelector('.account-tile-ads')?.addEventListener('click',async()=>{if(user){await refreshAds();}openMyActiveAds();});
  $('closeMyActiveAds').addEventListener('click',()=>{$('myActiveAdsPage').hidden=true;$('accountSectionsPage').hidden=false;});
  const promoModal=$('adPromotionModal');
- document.addEventListener('click',e=>{
+ document.addEventListener('click',async e=>{
   const manage=e.target.closest('[data-ad-manage]');
   if(manage){
    const card=manage.closest('.my-ad-card');
