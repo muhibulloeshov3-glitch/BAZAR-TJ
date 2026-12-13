@@ -632,6 +632,15 @@ body:has(#aboutAppPage:not([hidden])) nav{
 .promo-admin-note{margin:14px 0 0!important;padding:10px;border-radius:10px;background:#f2f6fc;color:#53647e!important}
 .promo-close{width:100%;margin-top:14px;border:0;border-radius:10px;background:#0759df;color:#fff;padding:12px;font-weight:800}
 
+
+/* Full-screen listing editor */
+#adDialog.edit-mode{position:fixed;inset:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;padding:0;background:#f5f8fc;overflow:auto}
+#adDialog.edit-mode::backdrop{background:#f5f8fc}
+#adDialog.edit-mode .wizard-modal{width:100%;min-height:100%;max-width:620px;margin:0 auto;border-radius:0;padding:18px 16px 28px;box-shadow:none}
+#adDialog.edit-mode .wizard-top{position:sticky;top:0;z-index:2;background:#f5f8fc;padding:8px 0}
+#adPhotoPreview .edit-photo-item{position:relative;display:inline-block;margin:4px}
+#adPhotoPreview .edit-photo-item img{width:76px;height:76px;object-fit:cover;border-radius:10px}
+#adPhotoPreview .edit-photo-item button{position:absolute;right:-5px;top:-5px;width:23px;height:23px;border:0;border-radius:50%;background:#d93645;color:#fff;font-weight:800}
 </style>
 </head>
 <body>
@@ -938,7 +947,7 @@ body:has(#aboutAppPage:not([hidden])) nav{
 </dialog>
 
 <dialog id="adDialog"><form class="modal wizard-modal" id="adForm">
-<div class="wizard-top"><span class="wizard-kicker">BOZOR TJ · Эълони нав</span><button type="button" class="wizard-x" id="cancelAd" aria-label="Пӯшидан">×</button></div>
+<div class="wizard-top"><span class="wizard-kicker" id="adWizardTitle">BOZOR TJ · Эълони нав</span><button type="button" class="wizard-x" id="cancelAd" aria-label="Пӯшидан">×</button></div>
 <div class="wizard-progress"><div class="wizard-progress-fill" id="adProgress"></div></div>
 <div class="wizard-meta"><span id="adStepLabel">Қадами 1 аз 8</span><span id="adStepPercent">13%</span></div>
 <section class="ad-step" data-step="0"><h2 >Название товара или услуги</h2><p class="wizard-help" >Что вы продаёте или какую услугу предлагаете?</p><div class="field"><label for="adName" >Название объявления</label><input id="adName" maxlength="90" placeholder="Масалан, iPhone 13" autocomplete="off"></div></section>
@@ -1062,7 +1071,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const
      }
     }
    }else{
-    alert(manage.dataset.demo==='1'?'Это демонстрационное объявление. Редактирование будет доступно для опубликованных объявлений.':'Откройте управление объявлением для его редактирования.');
+    if(manage.dataset.demo==='1'){alert('Намунаи санҷишӣ аст. Барои тағйир додани эълон эълони воқеии худро истифода баред.');}else{openAdEdit(card?.dataset.detail);}
    }
    return;
   }
@@ -1324,7 +1333,7 @@ $('personalForm').addEventListener('submit',async e=>{
 
 function resetPhoneAuth(){confirmationResult=null;authStep='phone';$('authTitle').textContent='Воридшавӣ бо телефон';$('phoneField').hidden=false;$('otpField').hidden=true;$('authPhone').required=true;$('authOtp').required=false;$('authOtp').value='';$('changePhone').hidden=true;$('authSubmit').textContent='Ирсоли SMS-код';$('authMessage').textContent='Рақами телефонро бо рамзи кишвар ворид кунед. Барои Тоҷикистон: +992.';if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch(e){}recaptchaVerifier=null;}$('recaptcha-container').innerHTML='';}
 function openAuth(){resetPhoneAuth();showDialog('authDialog');}
-let adStep=0,adPhotoFiles=[];
+let adStep=0,adPhotoFiles=[],adEditListingId=null,adEditExistingImages=[];
 const adStepCount=8;
 function adValue(id){return $(id).value.trim();}
 function adPriceText(){return $('adNegotiable').checked||!adValue('adPrice')?'Нарх мувофиқа мешавад':Number(adValue('adPrice')).toLocaleString('tg-TJ')+' сомонӣ';}
@@ -1354,10 +1363,31 @@ function adBuildReview(){
  const rows=[['Ном',adValue('adName')],['Нарх',adPriceText()],['Категория',adValue('adCategory')],['Суратҳо',adPhotoFiles.length?adPhotoFiles.length+' сурат':'Илова нашудааст'],['Шаҳр / ноҳия',adValue('adCity')],['Маълумоти иловагӣ',adValue('adDescription')||'Нест'],['Телефон',adValue('adPhone')]];
  $('adReview').innerHTML=rows.map(([k,v])=>'<div class="review-row"><b>'+escapeHtml(k)+'</b><span>'+escapeHtml(v)+'</span></div>').join('');
 }
+function adRenderPhotoPreview(){
+ const host=$('adPhotoPreview');host.innerHTML='';
+ adEditExistingImages.forEach((url,i)=>{
+  const wrap=document.createElement('span');wrap.className='edit-photo-item';
+  const img=document.createElement('img');img.src=url;img.alt='Сурати эълон';
+  const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Нест кардани сурат');
+  remove.addEventListener('click',()=>{adEditExistingImages.splice(i,1);adRenderPhotoPreview();});
+  wrap.append(img,remove);host.appendChild(wrap);
+ });
+ adPhotoFiles.forEach(file=>{const img=document.createElement('img');img.alt='Пешнамоиши сурат';img.src=URL.createObjectURL(file);host.appendChild(img);});
+}
 function adResetWizard(){
- $('adForm').reset();adStep=0;adPhotoFiles=[];$('adPhotoPreview').innerHTML='';$('adConsent').checked=false;$('adPublish').disabled=false;$('adPublish').textContent='Бале, фиристодан';adShowStep(0);
+ $('adForm').reset();adStep=0;adPhotoFiles=[];adEditExistingImages=[];adEditListingId=null;$('adDialog').classList.remove('edit-mode');$('adWizardTitle').textContent='BOZOR TJ · Эълони нав';$('adPublish').textContent='Бале, фиристодан';$('adPhotoPreview').innerHTML='';$('adConsent').checked=false;$('adPublish').disabled=false;adShowStep(0);
 }
 function openAd(){user=auth.currentUser||user;if(!user){postAfterLogin=true;openAuth();$('authMessage').textContent='Барои гузоштани эълон аввал бо рақами телефон ворид шавед.';return;}postAfterLogin=false;adResetWizard();showDialog('adDialog');}
+function openAdEdit(listingId){
+ user=auth.currentUser||user;
+ if(!user){openAuth();return;}
+ const ad=(mine||[]).find(x=>x.id===listingId);
+ if(!ad||ad.ownerUid!==user.uid){alert('Эълон ёфт нашуд ё дастрасӣ иҷозат нест.');return;}
+ adResetWizard();adEditListingId=listingId;$('adDialog').classList.add('edit-mode');$('adWizardTitle').textContent='BOZOR TJ · Изменить объявление';$('adPublish').textContent='Сохранить изменения';
+ $('adName').value=ad.name||'';$('adPrice').value=ad.priceNegotiable?'':String(ad.price??'');$('adNegotiable').checked=!!ad.priceNegotiable;$('adPrice').disabled=!!ad.priceNegotiable;$('adCategory').value=ad.category||'';$('adCity').value=ad.city||'';$('adDescription').value=ad.description||'';$('adPhone').value=auth.currentUser?.phoneNumber||ad.phone||'';
+ adEditExistingImages=Array.isArray(ad.imageUrls)&&ad.imageUrls.length?ad.imageUrls.slice(0,5):(ad.imageUrl?[ad.imageUrl]:[]);
+ adRenderPhotoPreview();adShowStep(0);showDialog('adDialog');
+}
 $('topPost').addEventListener('click',e=>{e.preventDefault();openAd();});$('navPost').addEventListener('click',e=>{e.preventDefault();openAd();});$('cancelAd').addEventListener('click',()=>{closeDialog('adDialog');adResetWizard();});
 $('accountBtn').onclick=()=>{if(user){if(confirm('Аз ҳисоб баромадан?'))auth.signOut();}else openAuth();};
 $('authClose').onclick=()=>{closeDialog('authDialog');resetPhoneAuth();profileAfterLogin=false;};
@@ -1379,17 +1409,33 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authSubm
  }catch(err){$('authMessage').textContent=err.code==='auth/invalid-phone-number'?'Рақами телефон нодуруст аст.':err.code==='auth/too-many-requests'?'Кӯшишҳо зиёд шуданд. Баъдтар такрор кунед.':err.code==='auth/operation-not-allowed'?'Воридшавӣ бо телефон ҳоло дар Firebase фаъол нест.':'Хато: '+(err.message||'Кӯшишро такрор кунед.');if(authStep==='phone'&&recaptchaVerifier){try{await recaptchaVerifier.render();}catch(e){}}}finally{$('authSubmit').disabled=false;}});
 $('adNext').addEventListener('click',()=>{if(adValidateStep())adShowStep(adStep+1);});
 $('adBack').addEventListener('click',()=>adShowStep(adStep-1));
-$('adPhotos').addEventListener('change',e=>{adPhotoFiles=Array.from(e.target.files||[]).slice(0,5);$('adPhotoPreview').innerHTML='';adPhotoFiles.forEach(file=>{const img=document.createElement('img');img.alt='Пешнамоиши сурат';img.src=URL.createObjectURL(file);$('adPhotoPreview').appendChild(img);});if((e.target.files||[]).length>5){$('adWizardError').textContent='То 5 сурат интихоб кунед.';$('adWizardError').hidden=false;}});
+$('adPhotos').addEventListener('change',e=>{const selected=Array.from(e.target.files||[]);const available=Math.max(0,5-adEditExistingImages.length);adPhotoFiles=selected.slice(0,available);adRenderPhotoPreview();if(selected.length>available){$('adWizardError').textContent='Ҳамагӣ то 5 сурат нигоҳ доштан мумкин аст. Суратҳои зиёдатӣ интихоб нашуданд.';$('adWizardError').hidden=false;}e.target.value='';});
 $('adNegotiable').addEventListener('change',()=>{$('adPrice').disabled=$('adNegotiable').checked;if($('adNegotiable').checked)$('adPrice').value='';});
-$('adForm').addEventListener('submit',async e=>{e.preventDefault();if(adStep!==adStepCount-1)return;if(!user){openAuth();return;}if(!$('adConsent').checked){$('adWizardError').textContent='Барои фиристодан, дурустии маълумотро тасдиқ кунед.';$('adWizardError').hidden=false;return;}if(!adValidateStep()&&adStep!==7)return;
- const btn=$('adPublish');btn.disabled=true;btn.textContent='Фиристода мешавад...';
+$('adForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(adStep!==adStepCount-1)return;
+ if(!user){openAuth();return;}
+ if(!$('adConsent').checked){$('adWizardError').textContent='Барои фиристодан, дурустии маълумотро тасдиқ кунед.';$('adWizardError').hidden=false;return;}
+ if(!adValidateStep()&&adStep!==7)return;
+ const btn=$('adPublish');btn.disabled=true;btn.textContent=adEditListingId?'Сохранение...':'Фиристода мешавад...';
  try{
-  const imageUrls=[];
-  for(let i=0;i<adPhotoFiles.length;i++){const file=adPhotoFiles[i];const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const ref=storage.ref('listings/'+user.uid+'/'+Date.now()+'_'+i+'_'+safeName);const snap=await ref.put(file);imageUrls.push(await snap.ref.getDownloadURL());}
-  const cat=adValue('adCategory');
-  const ad={name:adValue('adName'),price:$('adNegotiable').checked?0:Number(adValue('adPrice'))||0,priceNegotiable:$('adNegotiable').checked,category:cat,city:adValue('adCity'),phone:auth.currentUser.phoneNumber,description:adValue('adDescription'),imageUrls,imageUrl:imageUrls[0]||'',ownerUid:user.uid,status:'pending',created:Date.now()};
-  await db.collection('listings').add(ad);closeDialog('adDialog');adResetWizard();view='mine';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='mine'));await refreshAds();alert('Эълон қабул шуд. Пас аз санҷиши мудир нашр мешавад.');
- }catch(err){$('adWizardError').textContent='Эълон нигоҳ дошта нашуд: '+(err.message||'Хатои номаълум')+'. Агар сурат илова кардед, иҷозати Firebase Storage-ро низ санҷидан лозим аст.';$('adWizardError').hidden=false;btn.disabled=false;btn.textContent='Бале, фиристодан';}
+  const imageUrls=adEditExistingImages.slice();
+  for(let i=0;i<adPhotoFiles.length;i++){
+   const file=adPhotoFiles[i],safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+   const ref=storage.ref('listings/'+user.uid+'/'+Date.now()+'_'+i+'_'+safeName);
+   const snap=await ref.put(file);imageUrls.push(await snap.ref.getDownloadURL());
+  }
+  const ad={name:adValue('adName'),price:$('adNegotiable').checked?0:Number(adValue('adPrice'))||0,priceNegotiable:$('adNegotiable').checked,category:adValue('adCategory'),city:adValue('adCity'),description:adValue('adDescription'),imageUrls,imageUrl:imageUrls[0]||'',ownerUid:user.uid,status:'pending'};
+  if(adEditListingId){
+   await db.collection('listings').doc(adEditListingId).update(ad);
+   closeDialog('adDialog');adResetWizard();await refreshAds();openMyActiveAds();alert('Тағйирот сабт шуд. Эълон барои санҷиши мудир фиристода шуд.');
+  }else{
+   ad.phone=auth.currentUser.phoneNumber;ad.created=Date.now();
+   await db.collection('listings').add(ad);closeDialog('adDialog');adResetWizard();view='mine';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='mine'));await refreshAds();alert('Эълон қабул шуд. Пас аз санҷиши мудир нашр мешавад.');
+  }
+ }catch(err){
+  $('adWizardError').textContent='Тағйирот нигоҳ дошта нашуд: '+(err.message||'Хатои номаълум')+'. Қоидаҳои Firestore ва иҷозати Firebase Storage-ро санҷед.';
+  $('adWizardError').hidden=false;btn.disabled=false;btn.textContent=adEditListingId?'Сохранить изменения':'Бале, фиристодан';
+ }
 });
 $('search').addEventListener('input',()=>{$('filterSearch').value=$('search').value;render();});$('filterSearch').addEventListener('input',()=>{$('search').value=$('filterSearch').value;render();});$('menuBtn').onclick=()=>{$('categories').scrollIntoView({behavior:'smooth',block:'start'});};$('accountBtn').onclick=()=>{view='favorites';category='Все';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='favorites'));render();};$('noticeBtn').onclick=()=>alert('Огоҳиномаҳои нав ҳоло нестанд.');$('moreBtn').onclick=()=>{$('recentHeader').scrollIntoView({behavior:'smooth',block:'center'});};function openFilterPage(){
  $('filterMin').value=filterMin;$('filterMax').value=filterMax;$('filterRegion').value=filterRegion;$('filterSearch').value=$('search').value;const cur=localStorage.getItem('bozor_currency')||'TJS';$('filterCurrency').textContent=({TJS:'Сомонӣ (TJS)',USD:'Доллар (USD)',RUB:'Рубл (RUB)'})[cur]||'Сомонӣ (TJS)';
