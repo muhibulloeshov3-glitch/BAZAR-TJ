@@ -914,6 +914,7 @@ function render(){
     '<div class="profile-info-card"><div class="profile-info-copy"><span>Номер телефона</span><b>'+escapeHtml(auth.currentUser?.phoneNumber||user?.phoneNumber||'Не указан')+'</b></div><button class="profile-info-edit" data-profile-edit="phone" aria-label="Изменить номер телефона">✎</button></div>'+
    '</section></section>';
   document.querySelectorAll('[data-profile-edit]').forEach(btn=>btn.addEventListener('click',()=>openPersonal(btn.dataset.profileEdit)));
+  $('profileScreenBack').addEventListener('click',()=>{view='all';render();window.scrollTo({top:0,behavior:'smooth'});});
   return;
  }
  let list=source.filter(a=>(q||category==='Все'||normalizeCategory(a.category)===normalizeCategory(category))&&(!filterMin||Number(a.price||0)>=Number(filterMin))&&(!filterMax||Number(a.price||0)<=Number(filterMax))&&(!filterRegion||String(a.city||'').toLowerCase().includes(filterRegion.toLowerCase()))&&(view!=='favorites'||favorites.includes(a.id))&&(view!=='mine'||(!a.demo&&user&&a.ownerUid===user.uid))&&(a.name+' '+a.city+' '+normalizeCategory(a.category)+' '+(a.description||'')).toLowerCase().includes(q));
