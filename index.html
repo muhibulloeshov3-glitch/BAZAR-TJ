@@ -613,7 +613,11 @@ body:has(#aboutAppPage:not([hidden])) nav{
 
 /* Demo listings and promotion controls */
 .my-ad-card-views{display:flex;align-items:center;gap:5px;margin-top:8px;color:#65748c;font-size:11px}
-.my-ad-demo{display:inline-flex;margin-top:7px;padding:3px 7px;border-radius:20px;background:#eef3fb;color:#61718a;font-size:10px;font-weight:800}
+.my-ad-demo{display:none!important}
+.my-ad-manage{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.my-ad-manage button{border:0;border-radius:9px;padding:9px 5px;font-size:12px;font-weight:800}
+.my-ad-edit{background:#edf4ff;color:#0759df}
+.my-ad-delete{background:#fff0f0;color:#d12f3c}
 .my-ad-card-actions{display:grid;gap:7px;padding:0 10px 11px}
 .my-ad-promote{width:100%;min-height:34px;border:0;border-radius:9px;padding:8px 6px;font-size:11px;font-weight:800;background:#edf4ff;color:#0759df}
 .my-ad-promote.premium{background:#fff4d9;color:#9a6900}
@@ -1023,7 +1027,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const
    const status=a.demo?'Активно':a.status==='approved'?'Активно':a.status==='rejected'?'Отклонено':'На проверке';
    const cls=a.status==='approved'?'approved':a.status==='rejected'?'rejected':'';
    const views=Number(a.views||0).toLocaleString('ru-RU');
-   return '<article class="my-ad-card" data-detail="'+escapeHtml(a.id)+'"><img loading="lazy" src="'+escapeHtml(img)+'" alt="'+escapeHtml(a.name)+'"><div class="my-ad-card-info"><div class="my-ad-card-price">'+(a.priceNegotiable?'Договорная':money(a.price))+'</div><div class="my-ad-card-name">'+escapeHtml(a.name)+'</div><div class="my-ad-card-meta"><span>'+escapeHtml(a.city||'')+'</span><span class="my-ad-status '+cls+'">'+status+'</span></div><div class="my-ad-card-views">◉ Просмотры: <b>'+views+'</b></div>'+(a.demo?'<span class="my-ad-demo">ПРИМЕР</span>':'')+'</div><div class="my-ad-card-actions"><button type="button" class="my-ad-promote" data-promote-type="top" data-ad-name="'+escapeHtml(a.name)+'">↑ Разместить в ТОП</button><button type="button" class="my-ad-promote premium" data-promote-type="premium" data-ad-name="'+escapeHtml(a.name)+'">★ Премиум</button><button type="button" class="my-ad-promote vip" data-promote-type="vip" data-ad-name="'+escapeHtml(a.name)+'">♛ Премиум VIP</button></div></article>';
+   return '<article class="my-ad-card" data-detail="'+escapeHtml(a.id)+'"><img loading="lazy" src="'+escapeHtml(img)+'" alt="'+escapeHtml(a.name)+'"><div class="my-ad-card-info"><div class="my-ad-card-price">'+(a.priceNegotiable?'Договорная':money(a.price))+'</div><div class="my-ad-card-name">'+escapeHtml(a.name)+'</div><div class="my-ad-card-meta"><span>'+escapeHtml(a.city||'')+'</span><span class="my-ad-status '+cls+'">'+status+'</span></div><div class="my-ad-card-views">◉ Просмотры: <b>'+views+'</b></div>'+'</div><div class="my-ad-card-actions"><div class="my-ad-manage"><button type="button" class="my-ad-edit" data-ad-manage="edit" data-demo="'+(a.demo?'1':'0')+'" data-ad-name="'+escapeHtml(a.name)+'">✎ Изменить</button><button type="button" class="my-ad-delete" data-ad-manage="delete" data-demo="'+(a.demo?'1':'0')+'" data-ad-name="'+escapeHtml(a.name)+'">Удалить</button></div><button type="button" class="my-ad-promote" data-promote-type="top" data-ad-name="'+escapeHtml(a.name)+'">↑ Разместить в ТОП</button><button type="button" class="my-ad-promote premium" data-promote-type="premium" data-ad-name="'+escapeHtml(a.name)+'">★ Премиум</button><button type="button" class="my-ad-promote vip" data-promote-type="vip" data-ad-name="'+escapeHtml(a.name)+'">♛ Премиум VIP</button></div></article>';
   }).join('');
   $('accountSectionsPage').hidden=true;$('myActiveAdsPage').hidden=false;
  }
@@ -1031,6 +1035,17 @@ document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){const
  $('closeMyActiveAds').addEventListener('click',()=>{$('myActiveAdsPage').hidden=true;$('accountSectionsPage').hidden=false;});
  const promoModal=$('adPromotionModal');
  document.addEventListener('click',e=>{
+  const manage=e.target.closest('[data-ad-manage]');
+  if(manage){
+   const card=manage.closest('.my-ad-card');
+   if(manage.dataset.adManage==='delete'){
+    if(manage.dataset.demo==='1'){card?.remove();const remaining=$('myAdsGrid').querySelectorAll('.my-ad-card').length;$('myAdsCount').textContent=remaining+' объявления · примеры для проверки';}
+    else{alert('Удаление объявления будет доступно после подключения действия в аккаунте.');}
+   }else{
+    alert(manage.dataset.demo==='1'?'Это демонстрационное объявление. Редактирование будет доступно для опубликованных объявлений.':'Откройте управление объявлением для его редактирования.');
+   }
+   return;
+  }
   const promote=e.target.closest('[data-promote-type]');
   if(promote){$('promoModalTitle').textContent=promote.dataset.promoteType==='top'?'Разместить в ТОП':promote.dataset.promoteType==='premium'?'Премиум':'Премиум VIP';$('promoModalAdName').textContent='Объявление: '+(promote.dataset.adName||'');$('promoAdminNote').textContent='Стоимость тарифа будет установлена администратором. Выберите срок размещения:';promoModal.hidden=false;return;}
   const days=e.target.closest('[data-promo-days]');
