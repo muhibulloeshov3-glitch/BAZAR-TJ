@@ -1305,7 +1305,6 @@ async function refreshAds(){
 }
 function showDialog(id){const d=$(id);if(!d)return;try{if(!d.open&&typeof d.showModal==='function')d.showModal();else if(!d.open)d.setAttribute('open','');}catch(e){d.setAttribute('open','');}}
 function closeDialog(id){const d=$(id);if(!d)return;try{if(typeof d.close==='function')d.close();else d.removeAttribute('open');}catch(e){d.removeAttribute('open');}}
-let registerMode=false;
 
 
 /* Complete interface language layer: translates original UI strings only, never user-written ad content. */
