@@ -1102,7 +1102,7 @@ $("adminLoginForm").addEventListener("submit",async event=>{
   const {data,error}=await supabaseAuthClient.auth.signInWithPassword({email,password});
   if(error)throw error;
   const result=await verifyOwnerAdminAccess();
-  if(!result.allowed){await supabaseClient.auth.signOut();throw new Error("Ин аккаунт соҳиби сайт нест ё иҷозати admin надорад.");}
+  if(!result.allowed){await supabaseAuthClient.auth.signOut();throw new Error("Ин аккаунт соҳиби сайт нест ё иҷозати admin надорад.");}
   $("adminPassword").value="";showOwnerAdminDashboard(result.user);
  }catch(error){console.error("Admin login failed:",error);setAdminMessage(error.message||"Воридшавӣ иҷро нашуд.");}
  finally{button.disabled=false;button.textContent="Ворид шудан";}
