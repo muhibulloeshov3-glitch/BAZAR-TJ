@@ -3,22 +3,7 @@
 -- This makes listing-images publicly readable (marketplace photos/story media),
 -- while uploads are restricted to the matching Firebase UID folder.
 
-do $$
-declare p record;
-begin
-  for p in
-    select policyname
-    from pg_policies
-    where schemaname = 'storage'
-      and tablename = 'objects'
-      and (
-        coalesce(qual, '') ilike '%listing-images%'
-        or coalesce(with_check, '') ilike '%listing-images%'
-      )
-  loop
-    execute format('drop policy if exists %I on storage.objects', p.policyname);
-  end loop;
-end $$;
+drop policy if exists "BOZOR Firebase users upload own media" on storage.objects;
 
 update storage.buckets
 set public = true,
