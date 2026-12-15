@@ -1008,32 +1008,34 @@ body:has(#aboutAppPage:not([hidden])) nav{
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://oonavmxqaldbolwfykfs.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_pJWbCO7kPrBvkJSDBj37Hw_lHrpleev";
 const BOZOR_OWNER_UID="88f1d1a0-33ca-4c03-822c-0f4c4e36fe15";
-let supabaseClient=null;
+let firebaseReady=false,auth,db;
+let supabaseClient=null,supabaseAuthClient=null;
 try{
  if(!window.supabase?.createClient)throw new Error("Supabase SDK бор нашуд");
- supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+  accessToken:async()=>auth?.currentUser?await auth.currentUser.getIdToken():null
+ });
+ supabaseAuthClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 }catch(error){console.error("Supabase initialization failed:",error);}
 const firebaseConfig={apiKey:"AIzaSyAhwIC2PmfBaFABKZEw6fzjGaltvFV5JxY",authDomain:"bozor-tj-113bd.firebaseapp.com",projectId:"bozor-tj-113bd",storageBucket:"bozor-tj-113bd.firebasestorage.app",messagingSenderId:"37878350722",appId:"1:37878350722:web:245275ffe1028d8dfcc59b",measurementId:"G-WZF0YQWG7N"};
 // Пешнамоиши GitHub баъзан скриптҳои Firebase-ро бор намекунад.
 // Дар ин ҳолат интерфейс ва тугмаҳои маҳаллӣ бояд фаъол монанд.
-let firebaseReady=false,auth,db,storage;
+
 try{
  if(!window.firebase)throw new Error('Firebase SDK бор нашуд');
  if(!window.firebase.apps||!window.firebase.apps.length)window.firebase.initializeApp(firebaseConfig);
- auth=window.firebase.auth();db=window.firebase.firestore();storage=window.firebase.storage();
+ auth=window.firebase.auth();db=window.firebase.firestore();
  firebaseReady=true;
 }catch(firebaseInitError){
  console.warn('BOZOR TJ: Firebase дастнорас аст; интерфейс дар ҳолати маҳаллӣ фаъол мешавад.',firebaseInitError);
  const unavailable=()=>Promise.reject(new Error('Пайвастшавӣ ба Firebase дастнорас аст. Саҳифаро аз нав кушоед.'));
  const query={where(){return this;},orderBy(){return this;},get:unavailable};
  db={collection(){return Object.assign({},query,{doc(){return {get:unavailable,set:unavailable,delete:unavailable};}});}};
- storage={ref(){return {put:unavailable,getDownloadURL:unavailable};}};
  auth={currentUser:null,languageCode:'ru',onAuthStateChanged(callback){callback(null);},signOut:unavailable,signInWithPhoneNumber:unavailable};
 }
 const seed=[
@@ -1050,12 +1052,12 @@ const safeStorage={getItem(key){try{return window.localStorage.getItem(key);}cat
 let ads=[],mine=[],currentProfile=null,favorites=(()=>{try{return JSON.parse(safeStorage.getItem('bozor_favorites'))||[]}catch{return[]}})(),view='all',category='Все',user=null,registerMode=false,postAfterLogin=false;
 let activeStories=[];
 async function verifyOwnerAdminAccess(){
- if(!supabaseClient)throw new Error("Пайвастшавӣ ба Supabase омода нест. Интернетро санҷед.");
- const {data:{user},error:authError}=await supabaseClient.auth.getUser();
+ if(!supabaseAuthClient)throw new Error("Пайвастшавӣ ба Supabase омода нест. Интернетро санҷед.");
+ const {data:{user},error:authError}=await supabaseAuthClient.auth.getUser();
  if(authError)throw authError;
  if(!user)return {allowed:false,user:null};
  if(user.id!==BOZOR_OWNER_UID)return {allowed:false,user};
- const {data,error}=await supabaseClient.rpc("is_bozor_admin");
+ const {data,error}=await supabaseAuthClient.rpc("is_bozor_admin");
  if(error)throw error;
  return {allowed:data===true,user};
 }
@@ -1067,11 +1069,11 @@ function showOwnerAdminDashboard(user){
 async function openOwnerAdminPage(){
  $("adminPage").hidden=false;document.body.style.overflow="hidden";
  $("adminLoginBox").hidden=false;$("adminDashboard").hidden=true;$("adminSignOut").hidden=true;setAdminMessage("");
- if(!supabaseClient){setAdminMessage("Supabase бор нашуд. Саҳифаро аз нав кушоед.");return;}
+ if(!supabaseAuthClient){setAdminMessage("Supabase бор нашуд. Саҳифаро аз нав кушоед.");return;}
  try{
   const result=await verifyOwnerAdminAccess();
   if(result.allowed)showOwnerAdminDashboard(result.user);
-  else if(result.user){await supabaseClient.auth.signOut();setAdminMessage("Ин аккаунт соҳиби сайт нест ё иҷозати admin надорад.");}
+  else if(result.user){await supabaseAuthClient.auth.signOut();setAdminMessage("Ин аккаунт соҳиби сайт нест ё иҷозати admin надорад.");}
  }catch(error){console.error("Admin access check failed:",error);setAdminMessage("Санҷиши иҷозат иҷро нашуд: "+(error.message||"хатои номаълум"));}
 }
 function closeOwnerAdminPage(){
@@ -1091,16 +1093,16 @@ $('quickMenuHome').addEventListener('click',()=>{
 });
 $("openOwnerAdmin").addEventListener("click",()=>{closeQuickMenu();if(location.hash!=="#admin")history.replaceState(null,"",location.pathname+location.search+"#admin");openOwnerAdminPage();});
 $("adminBack").addEventListener("click",closeOwnerAdminPage);
-$("adminSignOut").addEventListener("click",async()=>{try{await supabaseClient.auth.signOut();$("adminDashboard").hidden=true;$("adminLoginBox").hidden=false;$("adminSignOut").hidden=true;setAdminMessage("Шумо аз панели администратор баромадед.");}catch(error){setAdminMessage(error.message||"Баромадан иҷро нашуд.");}});
+$("adminSignOut").addEventListener("click",async()=>{try{await supabaseAuthClient.auth.signOut();$("adminDashboard").hidden=true;$("adminLoginBox").hidden=false;$("adminSignOut").hidden=true;setAdminMessage("Шумо аз панели администратор баромадед.");}catch(error){setAdminMessage(error.message||"Баромадан иҷро нашуд.");}});
 $("adminLoginForm").addEventListener("submit",async event=>{
  event.preventDefault();const button=$("adminLoginSubmit");button.disabled=true;button.textContent="Санҷида мешавад...";setAdminMessage("");
  try{
-  if(!supabaseClient)throw new Error("Пайвастшавӣ ба Supabase омода нест.");
+  if(!supabaseAuthClient)throw new Error("Пайвастшавӣ ба Supabase омода нест.");
   const email=$("adminEmail").value.trim(),password=$("adminPassword").value;
-  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  const {data,error}=await supabaseAuthClient.auth.signInWithPassword({email,password});
   if(error)throw error;
   const result=await verifyOwnerAdminAccess();
-  if(!result.allowed){await supabaseClient.auth.signOut();throw new Error("Ин аккаунт соҳиби сайт нест ё иҷозати admin надорад.");}
+  if(!result.allowed){await supabaseAuthClient.auth.signOut();throw new Error("Ин аккаунт соҳиби сайт нест ё иҷозати admin надорад.");}
   $("adminPassword").value="";showOwnerAdminDashboard(result.user);
  }catch(error){console.error("Admin login failed:",error);setAdminMessage(error.message||"Воридшавӣ иҷро нашуд.");}
  finally{button.disabled=false;button.textContent="Ворид шудан";}
@@ -1227,6 +1229,16 @@ $('stories').addEventListener('click',e=>{
  const b=e.target.closest('[data-story-id]');if(!b)return;
  const story=activeStories.find(s=>s.id===b.dataset.storyId);if(story)showStory(story);
 });
+async function uploadMediaToSupabase(file,folder,uid,index=0){
+ if(!supabaseClient)throw new Error("Пайвастшавӣ ба Supabase омода нест.");
+ if(!auth?.currentUser)throw new Error("Аввал ба аккаунти худ ворид шавед.");
+ const safeName=String(file.name||"media").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"media";
+ const path=folder+"/"+uid+"/"+Date.now()+"_"+index+"_"+Math.random().toString(36).slice(2,9)+"_"+safeName;
+ const {data,error}=await supabaseClient.storage.from("listing-images").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+ if(error)throw error;
+ const {data:{publicUrl}}=supabaseClient.storage.from("listing-images").getPublicUrl(data.path);
+ return {path:data.path,url:publicUrl};
+}
 $('storyUploadForm').addEventListener('submit',async e=>{
  e.preventDefault();const file=selectedStoryFile,btn=$('storyUploadSubmit');
  if(!file){$('storyUploadMessage').textContent='Выберите фото или видео.';$('storyUploadMessage').hidden=false;return;}
@@ -1234,9 +1246,9 @@ $('storyUploadForm').addEventListener('submit',async e=>{
  if(file.size>20*1024*1024){$('storyUploadMessage').textContent='Максимальный размер файла — 20 МБ.';$('storyUploadMessage').hidden=false;return;}
  btn.disabled=true;btn.textContent='Загрузка...';
  try{
-  const uid=auth.currentUser.uid,created=Date.now(),path='stories/'+uid+'/'+created+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const ref=storage.ref(path);await ref.put(file,{contentType:file.type});
-  const url=await ref.getDownloadURL(),now=firebase.firestore.Timestamp.now(),expires=firebase.firestore.Timestamp.fromMillis(Date.now()+24*60*60*1000);
+  const uid=auth.currentUser.uid,created=Date.now();
+  const uploaded=await uploadMediaToSupabase(file,"stories",uid);
+  const url=uploaded.url,path=uploaded.path,now=firebase.firestore.Timestamp.now(),expires=firebase.firestore.Timestamp.fromMillis(Date.now()+24*60*60*1000);
   await db.collection('stories').add({ownerUid:uid,displayName:currentProfile?.displayName||'Пользователь',mediaUrl:url,storagePath:path,mediaType:file.type.startsWith('video/')?'video':'image',createdAt:now,expiresAt:expires});
   closeDialog('storyUploadDialog');await loadStories();alert('История опубликована на 24 часа.');
  }catch(err){$('storyUploadMessage').textContent='Не удалось опубликовать: '+(err.message||'ошибка');$('storyUploadMessage').hidden=false;}
@@ -1512,8 +1524,7 @@ $('adForm').addEventListener('submit',async e=>{
   const imageUrls=adEditExistingImages.slice();
   for(let i=0;i<adPhotoFiles.length;i++){
    const file=adPhotoFiles[i],safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-   const ref=storage.ref('listings/'+user.uid+'/'+Date.now()+'_'+i+'_'+safeName);
-   const snap=await ref.put(file);imageUrls.push(await snap.ref.getDownloadURL());
+   const uploaded=await uploadMediaToSupabase(file,"listings",user.uid,i);imageUrls.push(uploaded.url);
   }
   const previousDemo=adEditIsDemo?demoActiveAds.find(x=>x.id===adEditListingId):null;
   const ad={...(previousDemo||{}),name:adValue('adName'),price:$('adNegotiable').checked?0:Number(adValue('adPrice'))||0,priceNegotiable:$('adNegotiable').checked,category:adValue('adCategory'),city:adValue('adCity'),description:adValue('adDescription'),imageUrls,imageUrl:imageUrls[0]||'',ownerUid:previousDemo?.ownerUid||user.uid,status:adEditIsDemo?(previousDemo?.status||'approved'):'pending'};
@@ -1529,7 +1540,7 @@ $('adForm').addEventListener('submit',async e=>{
    await db.collection('listings').add(ad);closeDialog('adDialog');adResetWizard();view='mine';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='mine'));await refreshAds();alert('Эълон қабул шуд. Пас аз санҷиши мудир нашр мешавад.');
   }
  }catch(err){
-  $('adWizardError').textContent='Тағйирот нигоҳ дошта нашуд: '+(err.message||'Хатои номаълум')+'. Қоидаҳои Firestore ва иҷозати Firebase Storage-ро санҷед.';
+  $('adWizardError').textContent='Тағйирот нигоҳ дошта нашуд: '+(err.message||'Хатои номаълум')+'. Қоидаҳои Firestore ва пайвасти Supabase Storage-ро санҷед.';
   $('adWizardError').hidden=false;btn.disabled=false;btn.textContent=adEditListingId?'Сохранить изменения':'Бале, фиристодан';
  }
 });
