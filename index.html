@@ -1497,7 +1497,7 @@ $('authClose').onclick=()=>{closeDialog('authDialog');resetPhoneAuth();profileAf
 $('authModeToggle').onclick=()=>{registerMode=!registerMode;$('authTitle').textContent=registerMode?'Сабти номи нав':'Воридшавӣ ба BOZOR TJ';$('authSubmit').textContent=registerMode?'Сабти ном':'Ворид шудан';$('authModeToggle').textContent=registerMode?'Аллакай ҳисоб доред? Ворид шавед':'Ҳисоби нав сохтан';$('authPassword').setAttribute('autocomplete',registerMode?'new-password':'current-password');$('authMessage').textContent=registerMode?'Email ва паролро барои сохтани ҳисоб ворид кунед.':'Email ва пароли ҳисоби худро ворид кунед.';};
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('authSubmit');btn.disabled=true;try{
  const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value;
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))throw new Error('Email-ро дуруст ворид кунед.');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Email-ро дуруст ворид кунед.');
  if(password.length<6)throw new Error('Парол бояд камаш 6 рамз дошта бошад.');
  auth.languageCode='ru';
  const credential=registerMode?await auth.createUserWithEmailAndPassword(email,password):await auth.signInWithEmailAndPassword(email,password);
