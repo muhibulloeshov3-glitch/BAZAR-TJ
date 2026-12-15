@@ -1500,7 +1500,7 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authSubm
   const phone=$('authPhone').value.replace(/[\s()-]/g,'');
   if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error('Рақамро бо формати байналмилалӣ нависед, масалан +992900000000.');
   auth.languageCode='ru';
-  if(!recaptchaVerifier)recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal'});
+  if(!recaptchaVerifier)recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'invisible'});
   confirmationResult=await auth.signInWithPhoneNumber(phone,recaptchaVerifier);
   authStep='otp';$('phoneField').hidden=true;$('otpField').hidden=false;$('authOtp').required=true;$('changePhone').hidden=false;$('authSubmit').textContent='Тасдиқи код';$('authTitle').textContent='SMS-кодро ворид кунед';$('authMessage').textContent='Рамзи 6-рақама ба рақами '+phone+' фиристода шуд.';
   $('authOtp').focus();
