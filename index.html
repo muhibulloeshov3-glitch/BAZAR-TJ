@@ -1434,7 +1434,7 @@ $('personalForm').addEventListener('submit',async e=>{
  finally{btn.disabled=false;btn.textContent='Сохранить';}
 });
 
-function resetPhoneAuth(){confirmationResult=null;authStep='phone';$('authTitle').textContent='Воридшавӣ бо телефон';$('phoneField').hidden=false;$('otpField').hidden=true;$('authPhone').required=true;$('authOtp').required=false;$('authOtp').value='';$('changePhone').hidden=true;$('authSubmit').textContent='Ирсоли SMS-код';$('authMessage').textContent='Рақами телефонро бо рамзи кишвар ворид кунед. Барои Тоҷикистон: +992.';if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch(e){}recaptchaVerifier=null;}$('recaptcha-container').innerHTML='';}
+function resetPhoneAuth(){confirmationResult=null;authStep='phone';$('authTitle').textContent='Воридшавӣ бо телефон';$('phoneField').hidden=false;$('otpField').hidden=true;$('authPhone').required=true;$('authOtp').required=false;$('authOtp').value='';$('changePhone').hidden=true;$('authSubmit').textContent='Ирсоли SMS-код';$('authMessage').textContent='Рақами телефонро бо рамзи кишвар ворид кунед. Барои Тоҷикистон: +992.';if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch(e){}recaptchaVerifier=null;}const oldBox=$('recaptcha-container');if(oldBox){const freshBox=oldBox.cloneNode(false);oldBox.replaceWith(freshBox);}}
 function openAuth(){resetPhoneAuth();showDialog('authDialog');}
 let adStep=0,adPhotoFiles=[],adEditListingId=null,adEditExistingImages=[],adEditIsDemo=false,demoActiveAds=[];
 const adStepCount=8;
@@ -1500,7 +1500,7 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authSubm
   const phone=$('authPhone').value.replace(/[\s()-]/g,'');
   if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error('Рақамро бо формати байналмилалӣ нависед, масалан +992900000000.');
   auth.languageCode='ru';
-  if(!recaptchaVerifier)recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'invisible'});
+  if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch(e){}recaptchaVerifier=null;}const oldCaptchaBox=$('recaptcha-container');const freshCaptchaBox=oldCaptchaBox.cloneNode(false);oldCaptchaBox.replaceWith(freshCaptchaBox);recaptchaVerifier=new firebase.auth.RecaptchaVerifier(freshCaptchaBox,{size:'invisible'});
   confirmationResult=await auth.signInWithPhoneNumber(phone,recaptchaVerifier);
   authStep='otp';$('phoneField').hidden=true;$('otpField').hidden=false;$('authOtp').required=true;$('changePhone').hidden=false;$('authSubmit').textContent='Тасдиқи код';$('authTitle').textContent='SMS-кодро ворид кунед';$('authMessage').textContent='Рамзи 6-рақама ба рақами '+phone+' фиристода шуд.';
   $('authOtp').focus();
