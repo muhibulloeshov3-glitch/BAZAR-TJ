@@ -988,12 +988,12 @@ body:has(#aboutAppPage:not([hidden])) nav{
 <section class="ad-step" data-step="3" hidden><h2 >Фотографии товара</h2><p class="wizard-help" >Добавьте до 5 фотографий товара.</p><div class="field"><label for="adPhotos" >Выбрать фотографии</label><input id="adPhotos" type="file" accept="image/*" multiple></div><div id="adPhotoPreview" class="photo-preview"></div><p class="notice" >Фотографии необязательны. Этот шаг можно пропустить.</p></section>
 <section class="ad-step" data-step="4" hidden><h2 >Местоположение</h2><p class="wizard-help" >В каком городе или районе находится объявление?</p><div class="field"><label for="adCity" >Город или район</label><input id="adCity" maxlength="60" placeholder="Масалан, Душанбе" autocomplete="address-level2"></div></section>
 <section class="ad-step" data-step="5" hidden><h2 >Дополнительная информация</h2><p class="wizard-help" >Укажите состояние, характеристики и важные сведения.</p><div class="field"><label for="adDescription" >Описание объявления</label><textarea id="adDescription" maxlength="1000" placeholder="Масалан, ҳолати мол, андоза, сол, хусусиятҳо..."></textarea></div></section>
-<section class="ad-step" data-step="6" hidden><h2 >Контактный номер</h2><p class="wizard-help" >Покупатели смогут связаться с вами по подтверждённому номеру телефона.</p><div class="field"><label for="adPhone" >Номер телефона аккаунта</label><input id="adPhone" type="tel" maxlength="25" readonly required aria-readonly="true"></div><p class="notice" id="adPhoneHint">Ин рақам аз ҳисоби тасдиқшудаи шумо гирифта мешавад ва барои эълон иваз карда намешавад. Барои истифодаи рақами дигар, аввал рақами ҳисоби худро тағйир дода, онро бо SMS тасдиқ кунед.</p></section>
+<section class="ad-step" data-step="6" hidden><h2>Рақами тамос</h2><p class="wizard-help">Ин рақам дар эълон нишон дода мешавад. Харидорон метавонанд мустақиман занг зананд ё дар WhatsApp нависанд.</p><div class="field"><label for="adPhone">Рақами телефон барои тамос</label><input id="adPhone" type="tel" maxlength="25" required autocomplete="tel" inputmode="tel" placeholder="+992 900 00 00 00"></div><p class="notice" id="adPhoneHint">Email-и шумо махфӣ мемонад. Рақами дар ин ҷо навишташуда танҳо барои тамос бо фурӯшанда истифода мешавад.</p></section>
 <section class="ad-step" data-step="7" hidden><h2 >Проверка объявления</h2><p class="wizard-help" >Внимательно проверьте данные. Если есть ошибка, вернитесь на предыдущий шаг.</p><div class="review-list" id="adReview"></div><label class="wizard-consent"><input id="adConsent" type="checkbox"> Бале, ман маълумоти воридкардаамро тасдиқ мекунам ва розӣ ҳастам, ки эълон барои санҷиш фиристода шавад.</label></section>
 <div class="wizard-error" id="adWizardError" role="alert" hidden></div>
 <div class="wizard-actions"><button type="button" class="secondary" id="adBack" hidden>← Қафо</button><button type="button" class="primary" id="adNext">Далее →</button><button type="submit" class="primary" id="adPublish" hidden >Отправить</button></div>
 </form></dialog><dialog id="logoutConfirmDialog" aria-labelledby="logoutConfirmTitle"><div class="logout-confirm-card"><div class="logout-confirm-icon">⇥</div><h2 id="logoutConfirmTitle">Выйти из аккаунта?</h2><p>Вы действительно хотите выйти из аккаунта BAZAR TJ?</p></div><div class="logout-confirm-actions"><button type="button" id="cancelLogout">Назад</button><button type="button" id="acceptLogout">Принять</button></div></dialog>
-<dialog id="authDialog"><form class="modal" id="authForm"><h2 id="authTitle" >Вход по номеру телефона</h2><div class="field" id="phoneField"><label for="authPhone" >Номер телефона</label><input id="authPhone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+992 900 00 00 00"></div><div id="recaptcha-container"></div><div class="field" id="otpField" hidden><label for="authOtp" >6-значный SMS-код</label><input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div><p class="notice" id="authMessage" >Введите номер телефона с кодом страны. Для Таджикистана: +992.</p><div class="actions"><button type="button" class="secondary" id="changePhone" hidden >Изменить номер</button><button class="primary" id="authSubmit" type="submit" >Отправить SMS-код</button></div><div class="actions"><button type="button" class="secondary" id="authClose" >Закрыть</button></div></form></dialog>
+<dialog id="authDialog"><form class="modal" id="authForm"><h2 id="authTitle">Воридшавӣ ба BOZOR TJ</h2><div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" required autocomplete="email" placeholder="name@example.com"></div><div class="field"><label for="authPassword">Парол</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Ҳадди ақал 6 рамз"></div><p class="notice" id="authMessage">Бо Email ва парол ворид шавед ё ҳисоби нав созед.</p><div class="actions"><button class="primary" id="authSubmit" type="submit">Ворид шудан</button></div><div class="actions"><button type="button" class="secondary" id="authModeToggle">Ҳисоби нав сохтан</button><button type="button" class="secondary" id="authClose">Пӯшидан</button></div></form></dialog>
 <dialog id="nameDialog"><form class="modal" id="nameForm"><h2 >Добро пожаловать в BOZOR TJ!</h2><p class="wizard-help">Барои анҷом додани сабти ном ном ва насабатонро нависед. Ин ном дар чат ба дигар истифодабарандагон нишон дода мешавад.</p><div class="field"><label for="displayName" >Имя и фамилия</label><input id="displayName" type="text" required minlength="2" maxlength="60" autocomplete="name" placeholder="Масалан, Муҳаммад Раҳимов"></div><p class="notice">Рақами телефони шумо махфӣ мемонад ва дар чат нишон дода намешавад.</p><div class="actions"><button class="primary" id="saveDisplayName" type="submit" >Сохранить и продолжить</button></div><p id="nameError" class="notice" hidden></p></form></dialog>
 
 <dialog id="personalDialog"><form class="modal" id="personalForm">
@@ -1305,7 +1305,7 @@ async function refreshAds(){
 }
 function showDialog(id){const d=$(id);if(!d)return;try{if(!d.open&&typeof d.showModal==='function')d.showModal();else if(!d.open)d.setAttribute('open','');}catch(e){d.setAttribute('open','');}}
 function closeDialog(id){const d=$(id);if(!d)return;try{if(typeof d.close==='function')d.close();else d.removeAttribute('open');}catch(e){d.removeAttribute('open');}}
-let confirmationResult=null,recaptchaVerifier=null,authStep='phone';
+let registerMode=false;
 
 
 /* Complete interface language layer: translates original UI strings only, never user-written ad content. */
@@ -1434,7 +1434,7 @@ $('personalForm').addEventListener('submit',async e=>{
  finally{btn.disabled=false;btn.textContent='Сохранить';}
 });
 
-function resetPhoneAuth(){confirmationResult=null;authStep='phone';$('authTitle').textContent='Воридшавӣ бо телефон';$('phoneField').hidden=false;$('otpField').hidden=true;$('authPhone').required=true;$('authOtp').required=false;$('authOtp').value='';$('changePhone').hidden=true;$('authSubmit').textContent='Ирсоли SMS-код';$('authMessage').textContent='Рақами телефонро бо рамзи кишвар ворид кунед. Барои Тоҷикистон: +992.';if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch(e){}recaptchaVerifier=null;}const oldBox=$('recaptcha-container');if(oldBox){const freshBox=oldBox.cloneNode(false);oldBox.replaceWith(freshBox);}}
+function resetPhoneAuth(){registerMode=false;$('authTitle').textContent='Воридшавӣ ба BOZOR TJ';$('authPassword').value='';$('authSubmit').textContent='Ворид шудан';$('authModeToggle').textContent='Ҳисоби нав сохтан';$('authPassword').setAttribute('autocomplete','current-password');$('authMessage').textContent='Бо Email ва парол ворид шавед ё ҳисоби нав созед.';}
 function openAuth(){resetPhoneAuth();showDialog('authDialog');}
 let adStep=0,adPhotoFiles=[],adEditListingId=null,adEditExistingImages=[],adEditIsDemo=false,demoActiveAds=[];
 const adStepCount=8;
@@ -1450,7 +1450,7 @@ function adShowStep(next){
  $('adNext').hidden=adStep===adStepCount-1;
  $('adPublish').hidden=adStep!==adStepCount-1;
  $('adWizardError').hidden=true;
- if(adStep===6){$('adPhone').value=auth.currentUser?.phoneNumber||'';}
+ if(adStep===6){$('adPhone').value=$('adPhone').value||'';}
  if(adStep===7)adBuildReview();
 }
 function adValidateStep(){
@@ -1459,7 +1459,7 @@ function adValidateStep(){
  if(adStep===1&&!$('adNegotiable').checked&&(!adValue('adPrice')||Number(adValue('adPrice'))<0))message='Нархро нависед ё «Нарх мувофиқа мешавад»-ро интихоб кунед.';
  if(adStep===2&&!adValue('adCategory'))message='Категорияро интихоб кунед.';
  if(adStep===4&&!adValue('adCity'))message='Шаҳр ё ноҳияро нависед.';
- if(adStep===6&&(!auth.currentUser?.phoneNumber||adValue('adPhone')!==auth.currentUser.phoneNumber))message='Рақами тасдиқшудаи аккаунти шумо ёфт нашуд. Лутфан аз нав бо телефон ворид шавед.';
+ if(adStep===6&&!/^\+?[0-9\s()-]{7,20}$/.test(adValue('adPhone')))message='Рақами телефонро барои тамос дуруст ворид кунед.';
  if(message){$('adWizardError').textContent=message;$('adWizardError').hidden=false;return false;}return true;
 }
 function adBuildReview(){
@@ -1480,36 +1480,32 @@ function adRenderPhotoPreview(){
 function adResetWizard(){
  $('adForm').reset();adStep=0;adPhotoFiles=[];adEditExistingImages=[];adEditListingId=null;adEditIsDemo=false;$('adDialog').classList.remove('edit-mode');$('adWizardTitle').textContent='BOZOR TJ · Эълони нав';$('adPublish').textContent='Бале, фиристодан';$('adPhotoPreview').innerHTML='';$('adConsent').checked=false;$('adPublish').disabled=false;adShowStep(0);
 }
-function openAd(){user=auth.currentUser||user;if(!user){postAfterLogin=true;openAuth();$('authMessage').textContent='Барои гузоштани эълон аввал бо рақами телефон ворид шавед.';return;}postAfterLogin=false;adResetWizard();showDialog('adDialog');}
+function openAd(){user=auth.currentUser||user;if(!user){postAfterLogin=true;openAuth();$('authMessage').textContent='Барои гузоштани эълон аввал бо Email ворид шавед.';return;}postAfterLogin=false;adResetWizard();showDialog('adDialog');}
 function openAdEdit(listingId){
  user=auth.currentUser||user;
  if(!user){openAuth();return;}
  const ad=(mine||[]).find(x=>x.id===listingId)||demoActiveAds.find(x=>x.id===listingId);
  if(!ad||(!ad.demo&&ad.ownerUid!==user.uid)){alert('Эълон ёфт нашуд ё дастрасӣ иҷозат нест.');return;}
  adResetWizard();adEditListingId=listingId;adEditIsDemo=!!ad.demo;$('adDialog').classList.add('edit-mode');$('adWizardTitle').textContent='BOZOR TJ · Изменить объявление';$('adPublish').textContent='Сохранить изменения';
- $('adName').value=ad.name||'';$('adPrice').value=ad.priceNegotiable?'':String(ad.price??'');$('adNegotiable').checked=!!ad.priceNegotiable;$('adPrice').disabled=!!ad.priceNegotiable;$('adCategory').value=ad.category||'';$('adCity').value=ad.city||'';$('adDescription').value=ad.description||'';$('adPhone').value=auth.currentUser?.phoneNumber||ad.phone||'';
+ $('adName').value=ad.name||'';$('adPrice').value=ad.priceNegotiable?'':String(ad.price??'');$('adNegotiable').checked=!!ad.priceNegotiable;$('adPrice').disabled=!!ad.priceNegotiable;$('adCategory').value=ad.category||'';$('adCity').value=ad.city||'';$('adDescription').value=ad.description||'';$('adPhone').value=ad.phone||'';
  adEditExistingImages=Array.isArray(ad.imageUrls)&&ad.imageUrls.length?ad.imageUrls.slice(0,5):(ad.imageUrl?[ad.imageUrl]:[]);
  adRenderPhotoPreview();adShowStep(0);showDialog('adDialog');
 }
 $('topPost').addEventListener('click',e=>{e.preventDefault();openAd();});$('navPost').addEventListener('click',e=>{e.preventDefault();openAd();});$('cancelAd').addEventListener('click',()=>{closeDialog('adDialog');adResetWizard();});
 $('accountBtn').onclick=()=>{if(user){if(confirm('Аз ҳисоб баромадан?'))auth.signOut();}else openAuth();};
 $('authClose').onclick=()=>{closeDialog('authDialog');resetPhoneAuth();profileAfterLogin=false;};
-$('changePhone').onclick=()=>resetPhoneAuth();
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authSubmit').disabled=true;try{
- if(authStep==='phone'){
-  const phone=$('authPhone').value.replace(/[\s()-]/g,'');
-  if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error('Рақамро бо формати байналмилалӣ нависед, масалан +992900000000.');
-  auth.languageCode='ru';
-  if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch(e){}recaptchaVerifier=null;}const oldCaptchaBox=$('recaptcha-container');const freshCaptchaBox=oldCaptchaBox.cloneNode(false);oldCaptchaBox.replaceWith(freshCaptchaBox);recaptchaVerifier=new firebase.auth.RecaptchaVerifier(freshCaptchaBox,{size:'invisible'});
-  confirmationResult=await auth.signInWithPhoneNumber(phone,recaptchaVerifier);
-  authStep='otp';$('phoneField').hidden=true;$('otpField').hidden=false;$('authOtp').required=true;$('changePhone').hidden=false;$('authSubmit').textContent='Тасдиқи код';$('authTitle').textContent='SMS-кодро ворид кунед';$('authMessage').textContent='Рамзи 6-рақама ба рақами '+phone+' фиристода шуд.';
-  $('authOtp').focus();
- }else{
-  const code=$('authOtp').value.trim();
-  if(!/^\d{6}$/.test(code))throw new Error('SMS-коди 6-рақамаро дуруст ворид кунед.');
-  const credential=await confirmationResult.confirm(code);user=credential.user;closeDialog('authDialog');resetPhoneAuth();if(postAfterLogin){postAfterLogin=false;showDialog('adDialog');}
- }
- }catch(err){$('authMessage').textContent=err.code==='auth/invalid-phone-number'?'Рақами телефон нодуруст аст.':err.code==='auth/too-many-requests'?'Кӯшишҳо зиёд шуданд. Баъдтар такрор кунед.':err.code==='auth/operation-not-allowed'?'Firebase Phone фаъол аст, аммо дархости SMS аз ҷониби Firebase иҷозат дода нашуд. Лоиҳа ва танзимоти Phone-ро санҷед.':err.code==='auth/unauthorized-domain'?'Ин домен дар Firebase Authentication иҷозат дода нашудааст.':'Хато ('+(err.code||'номаълум')+'): '+(err.message||'Кӯшишро такрор кунед.');if(authStep==='phone'){if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch(e){}recaptchaVerifier=null;}$('recaptcha-container').innerHTML='';}}finally{$('authSubmit').disabled=false;}});
+$('authModeToggle').onclick=()=>{registerMode=!registerMode;$('authTitle').textContent=registerMode?'Сабти номи нав':'Воридшавӣ ба BOZOR TJ';$('authSubmit').textContent=registerMode?'Сабти ном':'Ворид шудан';$('authModeToggle').textContent=registerMode?'Аллакай ҳисоб доред? Ворид шавед':'Ҳисоби нав сохтан';$('authPassword').setAttribute('autocomplete',registerMode?'new-password':'current-password');$('authMessage').textContent=registerMode?'Email ва паролро барои сохтани ҳисоб ворид кунед.':'Email ва пароли ҳисоби худро ворид кунед.';};
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('authSubmit');btn.disabled=true;try{
+ const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value;
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))throw new Error('Email-ро дуруст ворид кунед.');
+ if(password.length<6)throw new Error('Парол бояд камаш 6 рамз дошта бошад.');
+ auth.languageCode='ru';
+ const credential=registerMode?await auth.createUserWithEmailAndPassword(email,password):await auth.signInWithEmailAndPassword(email,password);
+ user=credential.user;
+ if(registerMode){await db.collection('userProfiles').doc(user.uid).set({email,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});}
+ closeDialog('authDialog');resetPhoneAuth();
+ if(postAfterLogin){postAfterLogin=false;showDialog('adDialog');}
+ }catch(err){const messages={'auth/email-already-in-use':'Ин Email аллакай сабт шудааст. Ба ҳисоб ворид шавед.','auth/invalid-email':'Email нодуруст аст.','auth/weak-password':'Парол хеле осон аст. Пароли қавитар интихоб кунед.','auth/user-not-found':'Ин Email ёфт нашуд. Аввал ҳисоби нав созед.','auth/wrong-password':'Парол нодуруст аст.','auth/invalid-credential':'Email ё парол нодуруст аст.','auth/too-many-requests':'Кӯшишҳо зиёд шуданд. Баъдтар такрор кунед.','auth/operation-not-allowed':'Email/Password дар Firebase фаъол нест.','auth/unauthorized-domain':'Домени сайт дар Firebase иҷозат дода нашудааст.'};$('authMessage').textContent=messages[err.code]||('Хато ('+(err.code||'номаълум')+'): '+(err.message||'Кӯшишро такрор кунед.'));}finally{btn.disabled=false;}});
 $('adNext').addEventListener('click',()=>{if(adValidateStep())adShowStep(adStep+1);});
 $('adBack').addEventListener('click',()=>adShowStep(adStep-1));
 $('adPhotos').addEventListener('change',e=>{const selected=Array.from(e.target.files||[]);const available=Math.max(0,5-adEditExistingImages.length);adPhotoFiles=selected.slice(0,available);adRenderPhotoPreview();if(selected.length>available){$('adWizardError').textContent='Ҳамагӣ то 5 сурат нигоҳ доштан мумкин аст. Суратҳои зиёдатӣ интихоб нашуданд.';$('adWizardError').hidden=false;}e.target.value='';});
@@ -1536,7 +1532,7 @@ $('adForm').addEventListener('submit',async e=>{
    await db.collection('listings').doc(adEditListingId).update(ad);
    closeDialog('adDialog');adResetWizard();await refreshAds();openMyActiveAds();alert('Тағйирот сабт шуд. Эълон барои санҷиши мудир фиристода шуд.');
   }else{
-   ad.phone=auth.currentUser.phoneNumber;ad.created=Date.now();
+   ad.phone=adValue('adPhone');ad.created=Date.now();
    await db.collection('listings').add(ad);closeDialog('adDialog');adResetWizard();view='mine';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='mine'));await refreshAds();alert('Эълон қабул шуд. Пас аз санҷиши мудир нашр мешавад.');
   }
  }catch(err){
@@ -1622,7 +1618,7 @@ $('cancelLogout').addEventListener('click',()=>{closeDialog('logoutConfirmDialog
 $('acceptLogout').addEventListener('click',async()=>{closeDialog('logoutConfirmDialog');try{await auth.signOut();}catch(e){alert('Не удалось выйти из аккаунта. Попробуйте ещё раз.');}});
 
 document.addEventListener('click',e=>{if(!e.target.closest('.brand-wrap')){$('profileQuickMenu').hidden=true;$('profileMenuToggle').setAttribute('aria-expanded','false');}});
-$('cards').addEventListener('click',e=>{let f=e.target.closest('[data-fav]');if(f){let id=f.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];safeStorage.setItem('bozor_favorites',JSON.stringify(favorites));render();return;}let d=e.target.closest('[data-detail]');if(d){let a=[...ads,...mine,...seed].find(x=>x.id===d.dataset.detail);if(!a)return;$('detailBody').innerHTML='<h2>'+escapeHtml(a.name)+'</h2><p><b>'+money(a.price)+'</b></p><p>📍 '+escapeHtml(a.city)+' · '+escapeHtml(normalizeCategory(a.category))+'</p><p>'+escapeHtml(a.description||'Маълумоти иловагӣ нест')+'</p>'+(a.phone?'<p>☎️ <a href="tel:'+escapeHtml(a.phone)+'">'+escapeHtml(a.phone)+'</a></p>':'')+'<div class="actions"><button class="primary" id="closeDetail" >Закрыть</button></div>';showDialog('detailDialog');$('closeDetail').onclick=()=>closeDialog('detailDialog');}});
+$('cards').addEventListener('click',e=>{let f=e.target.closest('[data-fav]');if(f){let id=f.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];safeStorage.setItem('bozor_favorites',JSON.stringify(favorites));render();return;}let d=e.target.closest('[data-detail]');if(d){let a=[...ads,...mine,...seed].find(x=>x.id===d.dataset.detail);if(!a)return;$('detailBody').innerHTML='<h2>'+escapeHtml(a.name)+'</h2><p><b>'+money(a.price)+'</b></p><p>📍 '+escapeHtml(a.city)+' · '+escapeHtml(normalizeCategory(a.category))+'</p><p>'+escapeHtml(a.description||'Маълумоти иловагӣ нест')+'</p>'+(a.phone?'<p>☎️ <a href="tel:'+escapeHtml(a.phone)+'">Занг задан: '+escapeHtml(a.phone)+'</a></p><p>💬 <a target="_blank" rel="noopener" href="https://wa.me/'+escapeHtml(String(a.phone).replace(/[^0-9]/g,''))+'">Навиштан дар WhatsApp</a></p>':'')+'<div class="actions"><button class="primary" id="closeDetail" >Закрыть</button></div>';showDialog('detailDialog');$('closeDetail').onclick=()=>closeDialog('detailDialog');}});
 async function ensureDisplayName(u){
  currentProfile=null;
  if(!u)return false;
