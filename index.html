@@ -1069,7 +1069,7 @@ function showOwnerAdminDashboard(user){
 async function openOwnerAdminPage(){
  $("adminPage").hidden=false;document.body.style.overflow="hidden";
  $("adminLoginBox").hidden=false;$("adminDashboard").hidden=true;$("adminSignOut").hidden=true;setAdminMessage("");
- if(!supabaseClient){setAdminMessage("Supabase бор нашуд. Саҳифаро аз нав кушоед.");return;}
+ if(!supabaseAuthClient){setAdminMessage("Supabase бор нашуд. Саҳифаро аз нав кушоед.");return;}
  try{
   const result=await verifyOwnerAdminAccess();
   if(result.allowed)showOwnerAdminDashboard(result.user);
@@ -1093,7 +1093,7 @@ $('quickMenuHome').addEventListener('click',()=>{
 });
 $("openOwnerAdmin").addEventListener("click",()=>{closeQuickMenu();if(location.hash!=="#admin")history.replaceState(null,"",location.pathname+location.search+"#admin");openOwnerAdminPage();});
 $("adminBack").addEventListener("click",closeOwnerAdminPage);
-$("adminSignOut").addEventListener("click",async()=>{try{await supabaseClient.auth.signOut();$("adminDashboard").hidden=true;$("adminLoginBox").hidden=false;$("adminSignOut").hidden=true;setAdminMessage("Шумо аз панели администратор баромадед.");}catch(error){setAdminMessage(error.message||"Баромадан иҷро нашуд.");}});
+$("adminSignOut").addEventListener("click",async()=>{try{await supabaseAuthClient.auth.signOut();$("adminDashboard").hidden=true;$("adminLoginBox").hidden=false;$("adminSignOut").hidden=true;setAdminMessage("Шумо аз панели администратор баромадед.");}catch(error){setAdminMessage(error.message||"Баромадан иҷро нашуд.");}});
 $("adminLoginForm").addEventListener("submit",async event=>{
  event.preventDefault();const button=$("adminLoginSubmit");button.disabled=true;button.textContent="Санҷида мешавад...";setAdminMessage("");
  try{
