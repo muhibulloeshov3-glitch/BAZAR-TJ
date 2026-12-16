@@ -857,6 +857,9 @@ body:has(#aboutAppPage:not([hidden])) nav{
 #adDialog .ad-card-heading h2{font-size:18px!important}
 #adDialog .ad-choice-row b{font-size:12px!important}
 }
+
+/* Keep the wizard at the top whenever it opens; avoid a clipped logo/header after prior scrolling. */
+#adDialog{overflow-y:auto!important;overscroll-behavior:contain!important;scroll-behavior:auto!important}#adDialog .wizard-modal{overflow:visible!important;scroll-margin-top:0!important}#adDialog .ad-brand-head{padding-top:18px!important}#adDialog .ad-brand-logo{display:flex!important;visibility:visible!important;opacity:1!important;}
 </style>
 </head>
 <body>
@@ -1508,7 +1511,7 @@ async function refreshAds(){
  // Ҳатто агар база дастнорас бошад, эълонҳои намунавӣ бояд намоён бошанд.
  render();
 }
-function showDialog(id){const d=$(id);if(!d)return;try{if(!d.open&&typeof d.showModal==='function')d.showModal();else if(!d.open)d.setAttribute('open','');}catch(e){d.setAttribute('open','');}}
+function showDialog(id){const d=$(id);if(!d)return;try{if(!d.open&&typeof d.showModal==='function')d.showModal();else if(!d.open)d.setAttribute('open','');}catch(e){d.setAttribute('open','');}if(id==='adDialog'){d.scrollTop=0;const f=d.querySelector('.wizard-modal');if(f)f.scrollTop=0;requestAnimationFrame(()=>{d.scrollTop=0;if(f)f.scrollTop=0;});}}
 function closeDialog(id){const d=$(id);if(id==='adDialog')document.querySelector('meta[name=theme-color]')?.setAttribute('content','#0759df');if(!d)return;try{if(typeof d.close==='function')d.close();else d.removeAttribute('open');}catch(e){d.removeAttribute('open');}}
 
 
