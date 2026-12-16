@@ -874,7 +874,9 @@ body:has(#aboutAppPage:not([hidden])) nav{
 #adDialog .ad-price-row>b span{font-size:22px!important;line-height:1!important}
 
 /* BOZOR TJ support/messages screen */
-.support-page{padding:22px 14px 30px;background:linear-gradient(180deg,#f5f9ff 0%,#eaf4ff 100%);min-height:calc(100vh - 150px)}
+.support-page{grid-column:1/-1;width:100%;min-width:0;max-width:100%;padding:22px 14px 30px;background:linear-gradient(180deg,#f5f9ff 0%,#eaf4ff 100%);min-height:calc(100vh - 150px)}
+#cards:has(.support-page){display:block;width:100%;min-width:0}
+#cards:has(.support-page) .support-page{display:block}
 .support-intro{display:flex;align-items:flex-start;gap:14px;margin:0 4px 24px}
 .support-intro-icon{display:grid;place-items:center;flex:0 0 62px;height:62px;border-radius:20px;background:linear-gradient(145deg,#39c5ff,#0874e8);color:#fff;font-size:22px;font-weight:900;letter-spacing:2px;box-shadow:0 7px 18px #1685e833}
 .support-intro h2{margin:0 0 7px;color:#111b32;font-size:25px;line-height:1.15;font-weight:800}
