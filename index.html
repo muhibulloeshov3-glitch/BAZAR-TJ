@@ -799,67 +799,72 @@ body:has(#aboutAppPage:not([hidden])) nav{
  #adDialog .ad-photo-slots span{height:59px;font-size:22px}
 }
 
-/* Accurate layout correction against the three user-provided reference screenshots */
-#adDialog .wizard-modal{position:relative!important;padding:0 12px 24px!important;background:linear-gradient(180deg,#0754cf 0,#0877f5 245px,#eaf3ff 246px)!important;overflow-x:hidden!important}
-#adDialog .wizard-top{position:absolute!important;top:13px!important;left:12px!important;z-index:20!important;margin:0!important;display:block!important}
+
+/* Reference-matched first listing step. Keep all existing field IDs and form behavior. */
+#adDialog{position:fixed!important;inset:0!important;box-sizing:border-box!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:env(safe-area-inset-top) 0 0!important;border:0!important;border-radius:0!important;overflow-y:auto!important;overflow-x:hidden!important;background:#eaf3ff!important;color:#101a33!important}
+#adDialog .wizard-modal{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:620px!important;min-height:100%!important;margin:0 auto!important;padding:0 12px 28px!important;overflow:visible!important;background:#eaf3ff!important}
+#adDialog .wizard-top{position:absolute!important;top:calc(env(safe-area-inset-top) + 14px)!important;left:16px!important;right:16px!important;z-index:10!important;display:flex!important;justify-content:flex-start!important;margin:0!important}
 #adDialog .wizard-kicker{display:none!important}
-#adDialog .wizard-x{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#fff!important;font-size:34px!important;font-weight:400!important;padding:0!important;box-shadow:none!important}
+#adDialog .wizard-x{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#fff!important;font-size:0!important}
+#adDialog .wizard-x:before{content:"";width:17px;height:17px;border-left:3px solid white;border-bottom:3px solid white;transform:rotate(45deg);margin-left:7px}
 #adDialog .wizard-progress,#adDialog .wizard-meta{display:none!important}
-#adDialog .ad-step[data-step="0"],#adDialog .ad-category-step,#adDialog .ad-photos-step{padding:0 0 8px!important}
-#adDialog .ad-brand-head{margin:0 -12px!important;padding:16px 12px 24px!important;min-height:0!important;background:linear-gradient(120deg,#0754cf,#087cf5 65%,#0860dc)!important}
-#adDialog .ad-brand-head:before{width:390px;height:100px;right:-180px;top:70px;background:linear-gradient(90deg,transparent,#27a8ff99)!important}
-#adDialog .ad-brand-head:after{width:330px;height:85px;left:-190px;bottom:-32px;background:linear-gradient(90deg,transparent,#19aaff66)!important}
-#adDialog .ad-brand-logo{font-size:25px!important;gap:5px!important;margin:0 auto 7px!important;padding-bottom:13px!important}
-#adDialog .ad-cart-logo{width:42px!important;height:39px!important;flex-basis:42px!important}
-#adDialog .ad-logo-swoosh{width:170px!important;height:22px!important}
-#adDialog .ad-brand-head h1{font-size:27px!important;font-weight:850!important;margin:0 0 7px!important;line-height:1.15!important}
-#adDialog .ad-brand-head p{font-size:13px!important;margin:0!important}
-#adDialog .ad-stepper{position:relative!important;z-index:2!important;margin:0 -12px!important;padding:17px 17px 13px!important;min-height:112px!important;border-radius:26px 26px 0 0!important;display:flex!important;align-items:flex-start!important;justify-content:space-between!important;background:#f8fbff!important}
-#adDialog .ad-stepper span{width:72px!important;flex:0 0 72px!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;color:#18243d!important;font-size:13px!important;line-height:1!important;font-weight:700!important}
-#adDialog .ad-stepper span .step-number{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;border-radius:50%!important;background:#e4e9f2!important;color:#18243d!important;font-size:20px!important;font-weight:850!important;line-height:1!important}
+#adDialog .ad-step[data-step="0"]{padding:0 0 8px!important;margin:0!important;background:transparent!important}
+#adDialog .ad-brand-head{position:relative!important;isolation:isolate!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box!important;min-height:210px!important;margin:0 -12px!important;padding:15px 12px 24px!important;overflow:hidden!important;background:linear-gradient(115deg,#0754cf 0%,#0878f3 58%,#0756d7 100%)!important;color:#fff!important;text-align:center!important}
+#adDialog .ad-brand-head:before{content:""!important;position:absolute!important;z-index:-1!important;width:390px!important;height:105px!important;right:-190px!important;top:70px!important;border-radius:50%!important;transform:rotate(-24deg)!important;background:linear-gradient(90deg,transparent,#28aaff9c)!important}
+#adDialog .ad-brand-head:after{content:""!important;position:absolute!important;z-index:-1!important;width:330px!important;height:82px!important;left:-190px!important;bottom:-34px!important;border-radius:50%!important;transform:rotate(-22deg)!important;background:linear-gradient(90deg,transparent,#21a8ff80)!important}
+#adDialog .ad-brand-logo{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:max-content!important;margin:0 auto 11px!important;padding:0 0 14px!important;font-size:27px!important;font-weight:900!important;color:#fff!important}
+#adDialog .ad-cart-logo{display:block!important;width:48px!important;height:45px!important;flex:0 0 48px!important}
+#adDialog .ad-brand-logo em{font-style:normal!important;background:#ef2638!important;color:#fff!important;border-radius:6px!important;padding:1px 5px!important}
+#adDialog .ad-logo-swoosh{position:absolute!important;display:block!important;width:205px!important;height:27px!important;left:50%!important;bottom:-1px!important;transform:translateX(-50%)!important}
+#adDialog .ad-brand-head h1{font-size:29px!important;line-height:1.15!important;font-weight:850!important;margin:0 0 8px!important;color:#fff!important}
+#adDialog .ad-brand-head p{font-size:14px!important;line-height:1.35!important;margin:0!important;color:#fff!important}
+#adDialog .ad-stepper{position:relative!important;z-index:2!important;display:flex!important;align-items:flex-start!important;justify-content:space-between!important;box-sizing:border-box!important;min-height:139px!important;margin:0 -12px!important;padding:19px 18px 16px!important;border-radius:27px 27px 0 0!important;background:#f8fbff!important;color:#18243d!important;text-align:center!important}
+#adDialog .ad-stepper span{display:flex!important;flex:0 0 72px!important;width:72px!important;flex-direction:column!important;align-items:center!important;gap:7px!important;font-size:19px!important;font-weight:850!important;line-height:1!important;color:#18243d!important}
+#adDialog .ad-stepper span .step-number{display:grid!important;place-items:center!important;width:54px!important;height:54px!important;border-radius:50%!important;background:#e5e9f1!important;color:#18243d!important;font-size:27px!important;font-weight:850!important;line-height:1!important}
 #adDialog .ad-stepper span.current{color:#0759df!important}
-#adDialog .ad-stepper span.current .step-number,.ad-stepper span.completed .step-number{background:#0865e8!important;color:#fff!important}
-#adDialog .ad-stepper span b{display:block!important;font-size:11px!important;white-space:nowrap!important;line-height:1.2!important;margin:0!important}
-#adDialog .ad-stepper i{height:3px!important;flex:1!important;margin:19px 3px 0!important;background:#cbd5e5!important;transform:none!important}
-#adDialog .ad-stepper i.done{background:#0865e8!important}
-#adDialog .ad-info-card,#adDialog .ad-category-card,#adDialog .ad-photos-card{margin:0!important;padding:20px 17px 22px!important;border-radius:24px!important;background:#fff!important;box-shadow:0 8px 22px #174a8c12!important}
-#adDialog .ad-card-heading{gap:12px!important;margin-bottom:19px!important}
-#adDialog .ad-card-heading>span{width:58px!important;height:58px!important;flex:0 0 58px!important;font-size:30px!important}
-#adDialog .ad-main-icon svg{width:42px!important;height:42px!important;display:block!important}
-#adDialog .ad-card-heading h2{font-size:20px!important;line-height:1.2!important;font-weight:850!important;margin:0 0 5px!important}
-#adDialog .ad-card-heading p{font-size:13px!important;line-height:1.35!important}
-#adDialog .ad-info-card .field{margin:12px 0!important}
-#adDialog .ad-info-card .field label{font-size:16px!important;font-weight:800!important;margin:0 0 9px!important}
-#adDialog .ad-info-card .field input{height:58px!important;border-radius:15px!important;padding:0 17px!important;font-size:16px!important}
-#adDialog .ad-hint{padding:12px 14px!important;border-radius:15px!important;font-size:12px!important;line-height:1.45!important}
-#adDialog .ad-price-row{gap:7px!important}
-#adDialog .ad-price-row input{height:58px!important}
-#adDialog .ad-price-row b{min-width:70px!important;padding:10px!important;font-size:16px!important}
-#adDialog .ad-choice-row{gap:9px!important;margin-top:14px!important}
-#adDialog .ad-choice-row label{min-height:76px!important;padding:9px 8px!important;border-radius:17px!important;gap:7px!important}
-#adDialog .ad-choice-row input{width:18px!important;height:18px!important}
-#adDialog .ad-choice-row b{font-size:14px!important}
-#adDialog .ad-choice-row small{font-size:11px!important}
-#adDialog .ad-category-card{min-height:290px!important}
-#adDialog .ad-category-select-wrap select{height:62px!important}
-#adDialog .ad-photos-card{min-height:0!important}
-#adDialog .ad-photo-pick{min-height:145px!important}
-#adDialog .ad-photo-slots span{height:64px!important}
-#adDialog .wizard-actions{margin:14px 0 0!important;padding:12px!important;border-radius:23px!important;gap:10px!important}
-#adDialog .wizard-actions button{min-height:60px!important;border-radius:16px!important;font-size:18px!important;padding:10px!important}
+#adDialog .ad-stepper span.current .step-number{background:#0865e8!important;color:#fff!important}
+#adDialog .ad-stepper span.completed .step-number{background:#0865e8!important;color:#fff!important}
+#adDialog .ad-stepper span b{display:block!important;margin:0!important;font-size:12px!important;line-height:1.2!important;font-weight:750!important;white-space:nowrap!important}
+#adDialog .ad-stepper i{display:block!important;flex:1 1 auto!important;height:3px!important;margin:26px 4px 0!important;background:#cbd5e5!important;transform:none!important}
+#adDialog .ad-stepper i.done{background:#0874ef!important}
+#adDialog .ad-info-card{box-sizing:border-box!important;margin:0!important;padding:19px 18px 22px!important;border:1px solid #fff!important;border-radius:25px!important;background:#fff!important;box-shadow:0 8px 22px #174a8c12!important}
+#adDialog .ad-card-heading{display:flex!important;align-items:center!important;gap:12px!important;margin:0 0 20px!important}
+#adDialog .ad-card-heading>span{display:grid!important;place-items:center!important;box-sizing:border-box!important;width:68px!important;height:68px!important;flex:0 0 68px!important;border-radius:50%!important;background:#e5f1ff!important;color:#0864e9!important;font-size:36px!important}
+#adDialog .ad-main-icon svg{display:block!important;width:48px!important;height:48px!important}
+#adDialog .ad-card-heading h2{margin:0 0 5px!important;color:#101827!important;font-size:21px!important;line-height:1.2!important;font-weight:850!important}
+#adDialog .ad-card-heading p{margin:0!important;color:#596783!important;font-size:13px!important;line-height:1.4!important}
+#adDialog .ad-info-card .field{margin:13px 0!important}
+#adDialog .ad-info-card .field>label{display:block!important;margin:0 0 9px!important;color:#101827!important;font-size:16px!important;font-weight:850!important}
+#adDialog .ad-input-wrap{display:flex!important;align-items:center!important;gap:12px!important;box-sizing:border-box!important;min-width:0!important;height:59px!important;padding:0 16px!important;border:1.5px solid #d5dce8!important;border-radius:16px!important;background:#fff!important}
+#adDialog .ad-input-wrap>svg{display:block!important;width:26px!important;height:26px!important;flex:0 0 26px!important;color:#58647b!important}
+#adDialog .ad-input-wrap input{width:100%!important;min-width:0!important;height:100%!important;padding:0!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;font:inherit!important;font-size:16px!important;color:#17233f!important}
+#adDialog .ad-hint{margin:10px 0 15px!important;padding:12px 14px!important;border-radius:16px!important;background:#e5f0ff!important;color:#064fc7!important;font-size:12px!important;line-height:1.5!important}
+#adDialog .ad-price-row{display:flex!important;align-items:center!important;gap:8px!important}
+#adDialog .ad-price-row .ad-input-wrap{flex:1 1 auto!important}
+#adDialog .ad-price-row>b{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;min-width:98px!important;padding:10px 5px!important;color:#101827!important;font-size:17px!important;font-weight:850!important}
+#adDialog .ad-price-row>b span{font-size:23px!important;font-weight:400!important}
+#adDialog .ad-choice-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin-top:17px!important}
+#adDialog .ad-choice-row label{display:flex!important;align-items:center!important;gap:9px!important;min-height:83px!important;box-sizing:border-box!important;padding:10px 9px!important;border:1.5px solid #dce3ee!important;border-radius:18px!important;background:#fff!important}
+#adDialog .ad-choice-row label:has(input:checked){border:2px solid #0865e8!important;background:#eaf3ff!important;box-shadow:0 4px 12px #0759df18!important}
+#adDialog .ad-choice-row input{width:19px!important;height:19px!important;flex:0 0 19px!important;accent-color:#0865e8!important}
+#adDialog .ad-choice-row b{display:block!important;color:#101827!important;font-size:14px!important;font-weight:850!important}
+#adDialog .ad-choice-row small{display:block!important;margin-top:3px!important;color:#65728b!important;font-size:11px!important}
+#adDialog .wizard-actions{display:flex!important;gap:12px!important;margin:14px 0 0!important;padding:12px!important;border:1px solid #fff!important;border-radius:24px!important;background:#fff!important;box-shadow:0 10px 24px #164b8b16!important}
+#adDialog .wizard-actions #adBack{display:none!important}
+#adDialog .wizard-actions #adNext,#adDialog .wizard-actions #adPublish{flex:1!important;min-height:66px!important;border:0!important;border-radius:17px!important;background:linear-gradient(105deg,#078bff,#0753df)!important;color:#fff!important;font-size:20px!important;font-weight:850!important}
 @media(max-width:380px){
-#adDialog .ad-stepper{padding-left:8px!important;padding-right:8px!important}
-#adDialog .ad-stepper span{width:58px!important;flex-basis:58px!important}
-#adDialog .ad-stepper span b{font-size:9px!important}
+#adDialog .ad-brand-head{min-height:195px!important;padding-top:12px!important}
+#adDialog .ad-brand-head h1{font-size:25px!important}
+#adDialog .ad-stepper{min-height:124px!important;padding-left:8px!important;padding-right:8px!important}
+#adDialog .ad-stepper span{width:59px!important;flex-basis:59px!important}
+#adDialog .ad-stepper span .step-number{width:48px!important;height:48px!important;font-size:24px!important}
+#adDialog .ad-stepper span b{font-size:10px!important}
 #adDialog .ad-stepper i{margin-left:1px!important;margin-right:1px!important}
-#adDialog .ad-brand-head h1{font-size:24px!important}
-#adDialog .ad-info-card,#adDialog .ad-category-card,#adDialog .ad-photos-card{padding:17px 13px 19px!important}
+#adDialog .ad-info-card{padding:17px 13px 19px!important}
+#adDialog .ad-card-heading>span{width:58px!important;height:58px!important;flex-basis:58px!important}
 #adDialog .ad-card-heading h2{font-size:18px!important}
 #adDialog .ad-choice-row b{font-size:12px!important}
 }
-
-/* Keep the wizard at the top whenever it opens; avoid a clipped logo/header after prior scrolling. */
-#adDialog{overflow-y:auto!important;overscroll-behavior:contain!important;scroll-behavior:auto!important}#adDialog .wizard-modal{overflow:visible!important;scroll-margin-top:0!important}#adDialog .ad-brand-head{padding-top:18px!important}#adDialog .ad-brand-logo{display:flex!important;visibility:visible!important;opacity:1!important;}
 </style>
 </head>
 <body>
@@ -1190,7 +1195,7 @@ body:has(#aboutAppPage:not([hidden])) nav{
 <div class="wizard-top"><span class="wizard-kicker" id="adWizardTitle">BAZAR TJ · Новое объявление</span><button type="button" class="wizard-x" id="cancelAd" aria-label="Бозгашт">←</button></div>
 <div class="wizard-progress"><div class="wizard-progress-fill" id="adProgress"></div></div>
 <div class="wizard-meta"><span id="adStepLabel">Қадами 1 аз 8</span><span id="adStepPercent">13%</span></div>
-<section class="ad-step" data-step="0"><div class="ad-brand-head"><div class="ad-brand-logo"><svg class="ad-cart-logo" viewBox="0 0 64 58" aria-hidden="true"><path d="M4 5h7l7 31h31l8-23H15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 19h33M22 27h27M28 13v21M39 13v21" stroke="white" stroke-width="2.5"/><circle cx="24" cy="45" r="4" fill="white"/><circle cx="46" cy="45" r="4" fill="white"/></svg><b>BAZAR <em>TJ</em></b><svg class="ad-logo-swoosh" viewBox="0 0 230 30" aria-hidden="true"><path d="M4 5C45 36 132 25 220 2C157 29 55 37 4 5Z" fill="#00e4d0"/></svg></div><h1>Новое объявление</h1><p>Разместите ваше объявление на BAZAR TJ</p></div><div class="ad-stepper"><span class="current"><strong class="step-number">1</strong><b>Основное</b></span><i></i><span><strong class="step-number">2</strong><b>Детали</b></span><i></i><span><strong class="step-number">3</strong><b>Фото</b></span><i></i><span><strong class="step-number">4</strong><b>Публикация</b></span></div><div class="ad-info-card"><div class="ad-card-heading"><span class="ad-main-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20 32 8l24 12-24 12L8 20Zm0 12 24 12 24-12M8 44l24 12 24-12" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></span><div><h2>Основная информация</h2><p>Укажите название, цену и параметры объявления</p></div></div><div class="field"><label for="adName">Название объявления *</label><input id="adName" maxlength="90" placeholder="Например: iPhone 13" autocomplete="off"></div><div class="ad-hint">ⓘ Не используйте слова: требуется, распродажа, срочно, продам, цена, очень, недорого, аренда и т. д.</div><div class="field"><label for="adPrice">Цена</label><div class="ad-price-row"><input id="adPrice" type="number" min="0" step="1" placeholder="Укажите цену"><b>TJS</b></div></div><div class="ad-choice-row"><label><input type="checkbox" id="adNegotiable"> <span><b>Торг</b><small>Возможен торг</small></span></label><label><input type="checkbox" id="adFree"> <span><b>Бесплатно</b><small>Отдаю бесплатно</small></span></label></div></div></section>
+<section class="ad-step" data-step="0"><div class="ad-brand-head"><div class="ad-brand-logo"><svg class="ad-cart-logo" viewBox="0 0 64 58" aria-hidden="true"><path d="M4 5h7l7 31h31l8-23H15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 19h33M22 27h27M28 13v21M39 13v21" stroke="white" stroke-width="2.5"/><circle cx="24" cy="45" r="4" fill="white"/><circle cx="46" cy="45" r="4" fill="white"/></svg><b>BAZAR <em>TJ</em></b><svg class="ad-logo-swoosh" viewBox="0 0 230 30" aria-hidden="true"><path d="M4 5C45 36 132 25 220 2C157 29 55 37 4 5Z" fill="#00e4d0"/></svg></div><h1>Новое объявление</h1><p>Разместите ваше объявление на BAZAR TJ</p></div><div class="ad-stepper"><span class="current"><strong class="step-number">1</strong><b>Основное</b></span><i></i><span><strong class="step-number">2</strong><b>Детали</b></span><i></i><span><strong class="step-number">3</strong><b>Фото</b></span><i></i><span><strong class="step-number">4</strong><b>Публикация</b></span></div><div class="ad-info-card"><div class="ad-card-heading"><span class="ad-main-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20 32 8l24 12-24 12L8 20Zm0 12 24 12 24-12M8 44l24 12 24-12" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></span><div><h2>Основная информация</h2><p>Укажите название, цену и параметры объявления</p></div></div><div class="field"><label for="adName">Название объявления *</label><div class="ad-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m14.8 5.7 3.5 3.5" stroke="currentColor" stroke-width="1.8"/></svg><input id="adName" maxlength="90" placeholder="Например: iPhone 13" autocomplete="off"></div></div><div class="ad-hint">ⓘ Не используйте слова: требуется, распродажа, срочно, продам, цена, очень, недорого, аренда и т. д.</div><div class="field"><label for="adPrice">Цена</label><div class="ad-price-row"><div class="ad-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="6" rx="6" ry="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 6v4c0 1.7 2.7 3 6 3 1.2 0 2.4-.2 3.4-.6M3 10v4c0 1.7 2.7 3 6 3 1.1 0 2.2-.2 3.1-.5M3 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4M15 5c3.3 0 6 1.3 6 3s-2.7 3-6 3M15 5v3M21 8v4c0 1.7-2.7 3-6 3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><input id="adPrice" type="number" min="0" step="1" placeholder="Укажите цену"></div><b>TJS <span>⌄</span></b></div></div><div class="ad-choice-row"><label><input type="checkbox" id="adNegotiable"> <span><b>Торг</b><small>Возможен торг</small></span></label><label><input type="checkbox" id="adFree"> <span><b>Бесплатно</b><small>Отдаю бесплатно</small></span></label></div></div></section>
 
 <section class="ad-step ad-category-step" data-step="1" hidden><div class="ad-brand-head"><div class="ad-brand-logo"><svg class="ad-cart-logo" viewBox="0 0 64 58" aria-hidden="true"><path d="M4 5h7l7 31h31l8-23H15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 19h33M22 27h27M28 13v21M39 13v21" stroke="white" stroke-width="2.5"/><circle cx="24" cy="45" r="4" fill="white"/><circle cx="46" cy="45" r="4" fill="white"/></svg><b>BAZAR <em>TJ</em></b><svg class="ad-logo-swoosh" viewBox="0 0 230 30" aria-hidden="true"><path d="M4 5C45 36 132 25 220 2C157 29 55 37 4 5Z" fill="#00e4d0"/></svg></div><h1>Новое объявление</h1><p>Разместите ваше объявление на BAZAR TJ</p></div><div class="ad-stepper"><span class="completed"><strong class="step-number">✓</strong><b>Основное</b></span><i class="done"></i><span class="current"><strong class="step-number">2</strong><b>Детали</b></span><i></i><span><strong class="step-number">3</strong><b>Фото</b></span><i></i><span><strong class="step-number">4</strong><b>Публикация</b></span></div><div class="ad-category-card"><div class="ad-card-heading"><span class="ad-category-icon">◇</span><div><h2>Выберите категорию</h2><p>К какой категории относится ваше объявление?</p></div></div><div class="field"><label for="adCategory">Категория <b class="ad-required">*</b></label><div class="ad-category-select-wrap"><span class="ad-category-select-icon">▱</span><select id="adCategory"><option value="">Выберите категорию</option><option value="Недвижимость">Недвижимость</option><option value="Транспорт">Транспорт</option><option value="Телефоны и связь">Телефоны и связь</option><option value="Компьютеры">Компьютеры</option><option value="Одежда">Одежда</option><option value="Строительство">Строительство</option><option value="Электроника">Электроника</option><option value="Бытовая техника">Бытовая техника</option><option value="Вакансии">Вакансии</option><option value="Детский мир">Детский мир</option><option value="Все для дома">Все для дома</option><option value="Животные и растения">Животные и растения</option><option value="Услуги">Услуги</option><option value="Все для бизнеса">Все для бизнеса</option><option value="Хобби, музыка и спорт">Хобби, музыка и спорт</option></select></div></div></div></section>
 <section class="ad-step ad-photos-step" data-step="2" hidden><div class="ad-brand-head"><div class="ad-brand-logo"><svg class="ad-cart-logo" viewBox="0 0 64 58" aria-hidden="true"><path d="M4 5h7l7 31h31l8-23H15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 19h33M22 27h27M28 13v21M39 13v21" stroke="white" stroke-width="2.5"/><circle cx="24" cy="45" r="4" fill="white"/><circle cx="46" cy="45" r="4" fill="white"/></svg><b>BAZAR <em>TJ</em></b><svg class="ad-logo-swoosh" viewBox="0 0 230 30" aria-hidden="true"><path d="M4 5C45 36 132 25 220 2C157 29 55 37 4 5Z" fill="#00e4d0"/></svg></div><h1>Новое объявление</h1><p>Разместите ваше объявление на BAZAR TJ</p></div><div class="ad-stepper"><span class="completed"><strong class="step-number">✓</strong><b>Основное</b></span><i class="done"></i><span class="completed"><strong class="step-number">✓</strong><b>Детали</b></span><i class="done"></i><span class="current"><strong class="step-number">3</strong><b>Фото</b></span><i></i><span><strong class="step-number">4</strong><b>Публикация</b></span></div><div class="ad-photos-card"><div class="ad-card-heading"><span class="ad-photos-icon">▧</span><div><h2>Фотографии товара</h2><p>Добавьте до 5 фотографий товара.</p></div></div><div class="ad-photo-picker"><label class="ad-photo-pick" for="adPhotos"><span>▧＋</span><b>Добавить фото</b><small>Нажмите или выберите файлы</small></label><input id="adPhotos" type="file" accept="image/*" multiple></div><div class="ad-photo-slots" aria-hidden="true"><span>▧＋</span><span>▧＋</span><span>▧＋</span><span>▧＋</span><span>▧＋</span></div><div id="adPhotoPreview" class="photo-preview"></div><div class="ad-photo-note">ⓘ Фотографии необязательны. Этот шаг можно пропустить.</div></div></section>
