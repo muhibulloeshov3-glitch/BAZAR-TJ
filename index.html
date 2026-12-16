@@ -1471,16 +1471,16 @@ function adShowStep(next){
  $('adNext').hidden=adStep===adStepCount-1;
  $('adPublish').hidden=adStep!==adStepCount-1;
  $('adWizardError').hidden=true;
- if(adStep===6){$('adPhone').value=$('adPhone').value||'';}
- if(adStep===7)adBuildReview();
+ if(adStep===5){$('adPhone').value=$('adPhone').value||'';}
+ if(adStep===6)adBuildReview();
 }
 function adValidateStep(){
  let message='';
  if(adStep===0&&!adValue('adName'))message='Номи мол ё хизматро нависед.';
- if(adStep===1&&!$('adNegotiable').checked&&(!adValue('adPrice')||Number(adValue('adPrice'))<0))message='Нархро нависед ё «Нарх мувофиқа мешавад»-ро интихоб кунед.';
- if(adStep===2&&!adValue('adCategory'))message='Категорияро интихоб кунед.';
- if(adStep===4&&!adValue('adCity'))message='Шаҳр ё ноҳияро нависед.';
- if(adStep===6&&!/^\+?[0-9\s()-]{7,20}$/.test(adValue('adPhone')))message='Рақами телефонро барои тамос дуруст ворид кунед.';
+ if(adStep===0&&!$('adNegotiable').checked&&!$('adFree').checked&&(!adValue('adPrice')||Number(adValue('adPrice'))<0))message='Укажите цену или выберите «Торг» либо «Бесплатно».';
+ if(adStep===1&&!adValue('adCategory'))message='Выберите категорию.';
+ if(adStep===3&&!adValue('adCity'))message='Укажите город или район.';
+ if(adStep===5&&!/^\+?[0-9\s()-]{7,20}$/.test(adValue('adPhone')))message='Укажите корректный номер телефона.';
  if(message){$('adWizardError').textContent=message;$('adWizardError').hidden=false;return false;}return true;
 }
 function adBuildReview(){
@@ -1535,7 +1535,7 @@ $('adForm').addEventListener('submit',async e=>{
  e.preventDefault();if(adStep!==adStepCount-1)return;
  if(!user){openAuth();return;}
  if(!$('adConsent').checked){$('adWizardError').textContent='Барои фиристодан, дурустии маълумотро тасдиқ кунед.';$('adWizardError').hidden=false;return;}
- if(!adValidateStep()&&adStep!==7)return;
+ if(!adValidateStep())return;
  const btn=$('adPublish');btn.disabled=true;btn.textContent=adEditListingId?'Сохранение...':'Фиристода мешавад...';
  try{
   const imageUrls=adEditExistingImages.slice();
