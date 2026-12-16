@@ -883,8 +883,8 @@ body:has(#aboutAppPage:not([hidden])) nav{
 .support-intro p{margin:0;color:#46536a;font-size:16px;line-height:1.45}
 .support-card{position:relative;overflow:hidden;border-radius:28px;padding:24px 18px 20px 132px;min-height:330px;background:linear-gradient(125deg,#168fe9 0%,#0756c8 55%,#0879e5 100%);color:#fff;box-shadow:0 12px 26px #1265c52b}
 .support-card:before{content:"";position:absolute;width:220px;height:110px;left:-35px;bottom:-45px;border-radius:50%;background:#27b5fa66;transform:rotate(-15deg)}
-.support-agent{position:absolute;left:10px;bottom:44px;width:116px;height:215px;display:flex;align-items:flex-end;justify-content:center;z-index:1}
-.support-agent-face{display:grid;place-items:center;width:104px;height:155px;border-radius:54px 54px 24px 24px;background:linear-gradient(160deg,#d9efff,#6ab9ed);font-size:74px;box-shadow:inset 0 0 0 4px #ffffff44}
+.support-agent{position:absolute;left:10px;bottom:0;width:116px;height:250px;display:flex;align-items:flex-end;justify-content:center;z-index:1;pointer-events:none}
+.support-agent-image{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
 .support-online{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:24px;background:#eafff0;color:#078d38;font-weight:700;font-size:15px}
 .support-online i{width:10px;height:10px;border-radius:50%;background:#12c85b}
 .support-card h3{position:relative;margin:14px 0 7px;font-size:22px;line-height:1.15}
@@ -900,7 +900,7 @@ body:has(#aboutAppPage:not([hidden])) nav{
 .support-chat-bubbles{display:grid;place-items:center;flex:0 0 82px;height:72px;border-radius:24px;background:linear-gradient(145deg,#2bc5ff,#075fe2);color:#fff;font-size:20px;letter-spacing:3px;box-shadow:0 12px 0 -5px #aeb9c7}
 .support-empty b{font-size:21px;color:#111b32}
 .support-empty p{margin:6px 0 0;color:#4d596d;font-size:16px;line-height:1.4}
-@media(max-width:420px){.support-page{padding:18px 12px 26px}.support-intro{gap:10px}.support-intro-icon{flex-basis:50px;height:50px}.support-intro h2{font-size:21px}.support-intro p{font-size:14px}.support-card{padding:20px 13px 16px 105px;min-height:305px;border-radius:24px}.support-agent{left:3px;width:98px;height:190px}.support-agent-face{width:88px;height:135px;font-size:62px}.support-card h3{font-size:19px}.support-subtitle{font-size:14px}.support-email-button{font-size:15px;gap:7px;min-height:54px}.support-email-line{font-size:13px;padding:10px}.support-empty{gap:12px;padding:18px 13px}.support-chat-bubbles{flex-basis:65px;height:62px}.support-empty b{font-size:19px}.support-empty p{font-size:14px}}
+@media(max-width:420px){.support-page{padding:18px 12px 26px}.support-intro{gap:10px}.support-intro-icon{flex-basis:50px;height:50px}.support-intro h2{font-size:21px}.support-intro p{font-size:14px}.support-card{padding:20px 13px 16px 105px;min-height:305px;border-radius:24px}.support-agent{left:0;width:94px;height:220px}.support-card h3{font-size:19px}.support-subtitle{font-size:14px}.support-email-button{font-size:15px;gap:7px;min-height:54px}.support-email-line{font-size:13px;padding:10px}.support-empty{gap:12px;padding:18px 13px}.support-chat-bubbles{flex-basis:65px;height:62px}.support-empty b{font-size:19px}.support-empty p{font-size:14px}}
 
 </style>
 </head>
@@ -1519,7 +1519,7 @@ function render(){
    <section class="support-page" aria-label="Сообщения и поддержка">
     <div class="support-intro"><span class="support-intro-icon">•••</span><div><h2>Сообщения и поддержка</h2><p>Свяжитесь с нашей командой, получите помощь и ответы на вопросы.</p></div></div>
     <section class="support-card">
-     <div class="support-agent"><span class="support-agent-face">👨🏻‍💻</span></div>
+     <div class="support-agent"><img class="support-agent-image" src="./assets/support-agent.webp" alt="Онлайн консультант BOZOR TJ"></div>
      <div class="support-online"><i></i> Онлайн</div>
      <h3>Онлайн консультант</h3>
      <p class="support-subtitle">Мы онлайн и готовы помочь вам в любое время!</p>
