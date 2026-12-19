@@ -1,0 +1,105 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['owner', 'admin'];
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      // Admin membership is managed only in Firebase Console.
+      allow write: if false;
+    }
+
+    match /listings/{listingId} {
+      allow read: if resource.data.status == 'approved'
+        || (signedIn() && resource.data.ownerUid == request.auth.uid)
+        || isOwner();
+
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly([
+          'name', 'price', 'priceNegotiable', 'category', 'city',
+          'phone', 'description', 'imageUrls', 'imageUrl',
+          'ownerUid', 'status', 'created', 'emoji'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 90
+        && request.resource.data.price is number
+        && request.resource.data.price >= 0
+        && request.resource.data.priceNegotiable is bool
+        && request.resource.data.category is string
+        && request.resource.data.city is string
+        && request.resource.data.city.size() <= 60
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 25
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 1000
+        && request.resource.data.imageUrls is list
+        && request.resource.data.imageUrls.size() <= 5
+        && request.resource.data.imageUrl is string
+        && request.resource.data.created is number;
+
+      allow update: if isOwner()
+        || (signedIn()
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['ownerHidden', 'ownerDeletedAt'])
+          && request.resource.data.ownerHidden == true)
+        || (signedIn()
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly([
+              'name', 'price', 'priceNegotiable', 'category', 'city',
+              'description', 'imageUrls', 'imageUrl', 'status'
+            ])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 90
+          && request.resource.data.price is number
+          && request.resource.data.price >= 0
+          && request.resource.data.priceNegotiable is bool
+          && request.resource.data.city is string
+          && request.resource.data.city.size() <= 60
+          && request.resource.data.description is string
+          && request.resource.data.description.size() <= 1000
+          && request.resource.data.imageUrls is list
+          && request.resource.data.imageUrls.size() <= 5
+          && request.resource.data.imageUrl is string);
+
+      allow delete: if isOwner();
+    }
+
+    match /stories/{storyId} {
+      allow read: if resource.data.expiresAt > request.time;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'displayName', 'mediaUrl', 'storagePath',
+          'mediaType', 'createdAt', 'expiresAt'
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.mediaUrl is string
+        && request.resource.data.storagePath is string
+        && request.resource.data.mediaType in ['image', 'video']
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(24, 'h') + duration.value(2, 'm');
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow update: if false;
+    }
+  }
+}
