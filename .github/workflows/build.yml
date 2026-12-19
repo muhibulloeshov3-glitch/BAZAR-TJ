@@ -1,4 +1,3 @@
-
 name: Build BOZOR TJ APK
 
 on:
@@ -41,8 +40,8 @@ jobs:
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7
           npm install --save-dev @capacitor/cli@7
+          npm install firebase@10.14.1 esbuild sharp
 
-          npm install firebase@10.14.1 esbuild
           cat > firebase-entry.js <<'EOF'
           import firebase from 'firebase/compat/app';
           import 'firebase/compat/auth';
@@ -56,6 +55,34 @@ jobs:
           echo '{"appId":"tj.bozor.app","appName":"BOZOR TJ","webDir":"www"}' > capacitor.config.json
           npx cap add android
           npx cap sync android
+
+          node --input-type=module <<'EOF'
+          import sharp from 'sharp';
+          import fs from 'node:fs/promises';
+          const source = 'assets/bazar-tj-icon.jpg';
+          const res = 'android/app/src/main/res';
+          const densities = { mdpi:48, hdpi:72, xhdpi:96, xxhdpi:144, xxxhdpi:192 };
+          for (const [density, size] of Object.entries(densities)) {
+            const dir = `${res}/mipmap-${density}`;
+            await fs.mkdir(dir, { recursive:true });
+            await sharp(source).resize(size,size,{fit:'contain',background:'#ffffff'}).png().toFile(`${dir}/ic_launcher.png`);
+            await sharp(source).resize(size,size,{fit:'contain',background:'#ffffff'}).png().toFile(`${dir}/ic_launcher_round.png`);
+          }
+          const fgSizes = { mdpi:108, hdpi:162, xhdpi:216, xxhdpi:324, xxxhdpi:432 };
+          for (const [density,size] of Object.entries(fgSizes)) {
+            const dir = `${res}/mipmap-${density}`;
+            await sharp(source).resize(size,size,{fit:'contain',background:'#ffffff'}).png().toFile(`${dir}/ic_launcher_foreground.png`);
+          }
+          const adaptive = `<adaptive-icon xmlns="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>`;
+          const adaptiveDir = `${res}/mipmap-anydpi-v26`;
+          await fs.mkdir(adaptiveDir,{recursive:true});
+          await fs.writeFile(`${adaptiveDir}/ic_launcher.xml`,adaptive);
+          await fs.writeFile(`${adaptiveDir}/ic_launcher_round.xml`,adaptive);
+          const valuesDir = `${res}/values`;
+          await fs.mkdir(valuesDir,{recursive:true});
+          await fs.writeFile(`${valuesDir}/ic_launcher_background.xml`,`<resources><color name="ic_launcher_background">#FFFFFF</color></resources>`);
+          EOF
+
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -65,4 +92,3 @@ jobs:
         with:
           name: BOZOR-TJ-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
